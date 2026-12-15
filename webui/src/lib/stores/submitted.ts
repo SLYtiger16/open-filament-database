@@ -1,13 +1,13 @@
 import { writable, derived, get } from 'svelte/store';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import type {
 	EntityChange,
 	SubmittedEntry,
 	SubmittedBuffer,
 	SubmissionStatus
-} from '$lib/types/changes';
-import { STORAGE_KEY_SUBMITTED } from '$lib/config/storageKeys';
-import { datasetVisibleAfter } from '$lib/config/datasetSchedule';
+} from '#lib/types/changes.ts';
+import { STORAGE_KEY_SUBMITTED } from '#lib/config/storageKeys.ts';
+import { datasetVisibleAfter } from '#lib/config/datasetSchedule.ts';
 
 const DEFAULT_TTL_DAYS = 7;
 

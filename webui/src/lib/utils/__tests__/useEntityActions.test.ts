@@ -26,7 +26,7 @@ const mocks = vi.hoisted(() => {
 	};
 });
 
-vi.mock('$lib/services/clipboardService', () => ({
+vi.mock('#lib/services/clipboardService.ts', () => ({
 	copyEntity: mocks.copyEntity,
 	getClipboard: mocks.getClipboard,
 	prepareDuplicateData: mocks.prepareDuplicateData,

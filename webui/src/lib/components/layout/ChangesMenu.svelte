@@ -1,17 +1,17 @@
 <script lang="ts">
-	import { changeStore, changeCount, hasChanges, changesList } from '$lib/stores/changes';
-	import { submittedStore, submittedCount, hasSubmitted } from '$lib/stores/submitted';
-	import { isCloudMode, isLocalMode } from '$lib/stores/environment';
-	import type { EntityChange } from '$lib/types/changes';
-	import type { Store } from '$lib/types/database';
-	import { Button, Modal, LoadingSpinner } from '$lib/components/ui';
-	import { TwoColumnLayout } from '$lib/components/form-fields';
+	import { changeStore, changeCount, hasChanges, changesList } from '#lib/stores/changes.ts';
+	import { submittedStore, submittedCount, hasSubmitted } from '#lib/stores/submitted.ts';
+	import { isCloudMode, isLocalMode } from '#lib/stores/environment.ts';
+	import type { EntityChange } from '#lib/types/changes.ts';
+	import type { Store } from '#lib/types/database.ts';
+	import { Button, Modal, LoadingSpinner } from '#lib/components/ui/index.ts';
+	import { TwoColumnLayout } from '#lib/components/form-fields/index.ts';
 	import SubmissionWizard from './SubmissionWizard.svelte';
-	import { db } from '$lib/services/database';
-	import { generateChangeTitle } from '$lib/utils/changeTitleGenerator';
-	import { authStore } from '$lib/stores/auth';
-	import { userPrefs } from '$lib/stores/userPrefs';
-	import { STORAGE_KEY_REOPEN_WIZARD } from '$lib/config/storageKeys';
+	import { db } from '#lib/services/database.ts';
+	import { generateChangeTitle } from '#lib/utils/changeTitleGenerator.ts';
+	import { authStore } from '#lib/stores/auth.ts';
+	import { userPrefs } from '#lib/stores/userPrefs.ts';
+	import { STORAGE_KEY_REOPEN_WIZARD } from '#lib/config/storageKeys.ts';
 	import { onMount, onDestroy } from 'svelte';
 
 	let menuOpen = $state(false);

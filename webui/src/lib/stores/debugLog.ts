@@ -1,6 +1,6 @@
 import { writable } from 'svelte/store';
-import { browser } from '$app/environment';
-import { env } from '$env/dynamic/public';
+import { browser } from '$app/env';
+import { PUBLIC_DEBUG } from '$app/env/public';
 
 export interface LogEntry {
 	source: 'client' | 'server';
@@ -11,7 +11,7 @@ export interface LogEntry {
 
 const MAX_ENTRIES = 500;
 
-export const debugEnabled = env.PUBLIC_DEBUG === 'true';
+export const debugEnabled = PUBLIC_DEBUG === 'true';
 export const debugLog = writable<LogEntry[]>([]);
 
 if (browser && debugEnabled) {
@@ -40,7 +40,10 @@ if (browser && debugEnabled) {
 				return String(a);
 			});
 			debugLog.update((entries) => {
-				const next = [...entries, { source: 'client' as const, level, args: serialized, timestamp: Date.now() }];
+				const next = [
+					...entries,
+					{ source: 'client' as const, level, args: serialized, timestamp: Date.now() }
+				];
 				return next.length > MAX_ENTRIES ? next.slice(-MAX_ENTRIES) : next;
 			});
 		};
@@ -53,21 +56,39 @@ if (browser && debugEnabled) {
 	intercept('debug');
 
 	window.addEventListener('error', (e) => {
-		const msg = e.error instanceof Error
-			? `${e.error.name}: ${e.error.message}\n${e.error.stack ?? ''}`
-			: String(e.message);
+		const msg =
+			e.error instanceof Error
+				? `${e.error.name}: ${e.error.message}\n${e.error.stack ?? ''}`
+				: String(e.message);
 		debugLog.update((entries) => {
-			const next = [...entries, { source: 'client' as const, level: 'error' as const, args: [`[unhandled] ${msg}`], timestamp: Date.now() }];
+			const next = [
+				...entries,
+				{
+					source: 'client' as const,
+					level: 'error' as const,
+					args: [`[unhandled] ${msg}`],
+					timestamp: Date.now()
+				}
+			];
 			return next.length > MAX_ENTRIES ? next.slice(-MAX_ENTRIES) : next;
 		});
 	});
 
 	window.addEventListener('unhandledrejection', (e) => {
-		const reason = e.reason instanceof Error
-			? `${e.reason.name}: ${e.reason.message}\n${e.reason.stack ?? ''}`
-			: String(e.reason);
+		const reason =
+			e.reason instanceof Error
+				? `${e.reason.name}: ${e.reason.message}\n${e.reason.stack ?? ''}`
+				: String(e.reason);
 		debugLog.update((entries) => {
-			const next = [...entries, { source: 'client' as const, level: 'error' as const, args: [`[unhandled rejection] ${reason}`], timestamp: Date.now() }];
+			const next = [
+				...entries,
+				{
+					source: 'client' as const,
+					level: 'error' as const,
+					args: [`[unhandled rejection] ${reason}`],
+					timestamp: Date.now()
+				}
+			];
 			return next.length > MAX_ENTRIES ? next.slice(-MAX_ENTRIES) : next;
 		});
 	});
@@ -80,9 +101,7 @@ if (browser && debugEnabled) {
 		if (polling) return;
 		polling = true;
 		try {
-			const url = lastServerTimestamp
-				? `/api/debug?since=${lastServerTimestamp}`
-				: '/api/debug';
+			const url = lastServerTimestamp ? `/api/debug?since=${lastServerTimestamp}` : '/api/debug';
 			const res = await fetch(url);
 			if (res.ok) {
 				const serverEntries: LogEntry[] = await res.json();

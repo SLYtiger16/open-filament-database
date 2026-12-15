@@ -7,7 +7,7 @@ import {
 	toEntityIdentifier,
 	childNamespace
 } from '../changePaths';
-import type { EntityPath } from '$lib/types/changeTree';
+import type { EntityPath } from '#lib/types/changeTree.ts';
 
 describe('buildPath', () => {
 	it('should build store path', () => {

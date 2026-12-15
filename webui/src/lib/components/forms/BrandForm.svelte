@@ -1,18 +1,18 @@
 <script lang="ts">
-	import TagInput from '$lib/components/form-fields/TagInput.svelte';
-	import { websiteList } from '$lib/utils/websites';
+	import TagInput from '#lib/components/form-fields/TagInput.svelte';
+	import { websiteList } from '#lib/utils/websites.ts';
 	import { untrack } from 'svelte';
-	import { SchemaForm } from '$lib/components/forms';
-	import { LogoUpload, CountryCodeSelect } from '$lib/components/form-fields';
-	import { Tooltip } from '$lib/components/form-fields';
-	import { LABEL_CLASSES, REQUIRED_INDICATOR } from '$lib/styles/formStyles';
-	import { removeIdFromSchema } from '$lib/utils/schemaUtils';
+	import { SchemaForm } from '#lib/components/forms/index.ts';
+	import { LogoUpload, CountryCodeSelect } from '#lib/components/form-fields/index.ts';
+	import { Tooltip } from '#lib/components/form-fields/index.ts';
+	import { LABEL_CLASSES, REQUIRED_INDICATOR } from '#lib/styles/formStyles.ts';
+	import { removeIdFromSchema } from '#lib/utils/schemaUtils.ts';
 	import { initializeFormData, buildSubmitData } from './schemaFormUtils';
 	import type { SchemaFormConfig } from './schemaFormTypes';
-	import { LOGO_REQUIRED_ERROR, LOGO_UPDATE_SUCCESS } from '$lib/config/messages';
-	import { FixHint } from '$lib/components/ui';
-	import { checkNameLeadingCase } from '$lib/utils/dataQuality';
-	import { formDrafts } from '$lib/stores/formDrafts';
+	import { LOGO_REQUIRED_ERROR, LOGO_UPDATE_SUCCESS } from '#lib/config/messages.ts';
+	import { FixHint } from '#lib/components/ui/index.ts';
+	import { checkNameLeadingCase } from '#lib/utils/dataQuality.ts';
+	import { formDrafts } from '#lib/stores/formDrafts.ts';
 
 	interface Props {
 		brand: any;
@@ -25,7 +25,15 @@
 		draftKey?: string;
 	}
 
-	let { brand, schema, onSubmit, onLogoChange, logoChanged = false, saving = false, draftKey }: Props = $props();
+	let {
+		brand,
+		schema,
+		onSubmit,
+		onLogoChange,
+		logoChanged = false,
+		saving = false,
+		draftKey
+	}: Props = $props();
 
 	// Config for brand form - labels, tooltips, and placeholders come from schema
 	const config: SchemaFormConfig = {
@@ -52,21 +60,20 @@
 	}
 
 	let formData = $state<Record<string, any>>(
-		(draftKey && formDrafts.has(draftKey))
-			? formDrafts.get(draftKey) as Record<string, any>
+		draftKey && formDrafts.has(draftKey)
+			? (formDrafts.get(draftKey) as Record<string, any>)
 			: initialFormData(brand)
 	);
 
 	// Origin mode: separate state so switching to 'code' doesn't flip back when origin is empty
 	let originMode = $state<'unknown' | 'code'>(
-		(formData.origin && formData.origin !== 'Unknown') ? 'code' : 'unknown'
+		formData.origin && formData.origin !== 'Unknown' ? 'code' : 'unknown'
 	);
 
 	// Ensure origin defaults to 'Unknown' when in unknown mode (new brands get '' from schema default)
 	if (originMode === 'unknown' && !formData.origin) {
 		formData.origin = 'Unknown';
 	}
-
 
 	// Logo validation error
 	let logoError: string | null = $state(null);
@@ -79,7 +86,7 @@
 		if (brand !== untrack(() => lastEntity)) {
 			lastEntity = brand;
 			formData = initialFormData(brand);
-			originMode = (brand.origin && brand.origin !== 'Unknown') ? 'code' : 'unknown';
+			originMode = brand.origin && brand.origin !== 'Unknown' ? 'code' : 'unknown';
 			untrack(() => {
 				if (originMode === 'unknown' && !formData.origin) {
 					formData.origin = 'Unknown';
@@ -111,8 +118,16 @@
 		}
 
 		logoError = null;
-		const submitData = buildSubmitData(preparedSchema, data, config.hiddenFields, undefined, config.transforms);
-		const others = (data.additional_websites ?? []).filter((url: string) => url && url !== submitData.website);
+		const submitData = buildSubmitData(
+			preparedSchema,
+			data,
+			config.hiddenFields,
+			undefined,
+			config.transforms
+		);
+		const others = (data.additional_websites ?? []).filter(
+			(url: string) => url && url !== submitData.website
+		);
 		if (others.length) submitData.website = [submitData.website, ...others];
 		// Preserve the canonical UUID on edit; left empty on create for CI to assign.
 		if (brand?.uuid) submitData.uuid = brand.uuid;
@@ -177,7 +192,10 @@
 							name="origin-mode"
 							value="unknown"
 							checked={originMode === 'unknown'}
-							onchange={() => { originMode = 'unknown'; formData.origin = 'Unknown'; }}
+							onchange={() => {
+								originMode = 'unknown';
+								formData.origin = 'Unknown';
+							}}
 						/>
 						Unknown
 					</label>
@@ -187,7 +205,10 @@
 							name="origin-mode"
 							value="code"
 							checked={originMode === 'code'}
-							onchange={() => { originMode = 'code'; formData.origin = ''; }}
+							onchange={() => {
+								originMode = 'code';
+								formData.origin = '';
+							}}
 						/>
 						Country Code
 					</label>
@@ -213,10 +234,10 @@
 			label="Brand Logo"
 		/>
 		{#if logoChanged}
-			<p class="text-sm text-green-600 -mt-2 mb-4">{LOGO_UPDATE_SUCCESS}</p>
+			<p class="-mt-2 mb-4 text-sm text-green-600">{LOGO_UPDATE_SUCCESS}</p>
 		{/if}
 		{#if logoError}
-			<p class="text-sm text-destructive -mt-2 mb-4">{logoError}</p>
+			<p class="-mt-2 mb-4 text-sm text-destructive">{logoError}</p>
 		{/if}
 	{/snippet}
 </SchemaForm>

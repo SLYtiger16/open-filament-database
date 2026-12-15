@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Modal from './Modal.svelte';
 	import LoadingSpinner from './LoadingSpinner.svelte';
-	import { apiFetch } from '$lib/utils/api';
+	import { apiFetch } from '#lib/utils/api.ts';
 
 	interface Props {
 		show: boolean;

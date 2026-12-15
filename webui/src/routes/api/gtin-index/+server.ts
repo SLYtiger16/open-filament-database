@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import { promises as fs } from 'fs';
 import path from 'path';
-import { DATA_DIR } from '$lib/server/entityConfig';
-import { IS_CLOUD, API_BASE } from '$lib/server/cloudProxy';
-import { normalizeGtin } from '$lib/utils/gtin';
-import type { GtinIndexFile, GtinEntry } from '$lib/types/search';
+import { DATA_DIR } from '#lib/server/entityConfig.ts';
+import { IS_CLOUD, API_BASE } from '#lib/server/cloudProxy.ts';
+import { normalizeGtin } from '#lib/utils/gtin.ts';
+import type { GtinIndexFile, GtinEntry } from '#lib/types/search.ts';
 
 /**
  * Local producer for the barcode (GTIN/EAN/UPC) lookup index.

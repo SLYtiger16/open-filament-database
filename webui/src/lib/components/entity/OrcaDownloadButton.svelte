@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { orcaBundleUrl, orcaProfileFilename, orcaProfileUrl } from '$lib/utils/orcaLinks';
+	import { orcaBundleUrl, orcaProfileFilename, orcaProfileUrl } from '#lib/utils/orcaLinks.ts';
 
 	interface Props {
 		/** Brand slug, as it appears in the API path. */

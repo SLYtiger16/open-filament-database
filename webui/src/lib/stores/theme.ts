@@ -1,6 +1,6 @@
 import { writable } from 'svelte/store';
-import { browser } from '$app/environment';
-import { STORAGE_KEY_THEME } from '$lib/config/storageKeys';
+import { browser } from '$app/env';
+import { STORAGE_KEY_THEME } from '#lib/config/storageKeys.ts';
 
 type Theme = 'light' | 'dark' | 'system';
 

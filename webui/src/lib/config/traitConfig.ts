@@ -3,7 +3,7 @@
  * Derived from the variant JSON schema via API (x-category, x-label fields).
  */
 
-import { fetchEntitySchema } from '$lib/services/schemaService';
+import { fetchEntitySchema } from '#lib/services/schemaService.ts';
 
 export interface TraitDefinition {
 	key: string;

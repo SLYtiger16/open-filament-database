@@ -8,12 +8,12 @@
 
 import { onMount } from 'svelte';
 import { goto } from '$app/navigation';
-import { db } from '$lib/services/database';
-import { createMessageHandler } from '$lib/utils/messageHandler.svelte';
-import { createEntityState } from '$lib/utils/entityState.svelte';
-import { generateSlug } from '$lib/services/entityService';
-import { saveLogoImage } from '$lib/utils/logoManagement';
-import { fetchEntitySchema, type SchemaName } from '$lib/services/schemaService';
+import { db } from '#lib/services/database.ts';
+import { createMessageHandler } from '#lib/utils/messageHandler.svelte.ts';
+import { createEntityState } from '#lib/utils/entityState.svelte.ts';
+import { generateSlug } from '#lib/services/entityService.ts';
+import { saveLogoImage } from '#lib/utils/logoManagement.ts';
+import { fetchEntitySchema, type SchemaName } from '#lib/services/schemaService.ts';
 
 export interface ListPageConfig<T> {
 	/** Which key to extract from db.loadIndex() result */

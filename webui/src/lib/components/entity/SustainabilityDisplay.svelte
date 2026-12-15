@@ -7,8 +7,8 @@
 	 * On a variant page, pass `filament` too: the variant's fields override the
 	 * filament's per field, and each section says which one it came from.
 	 */
-	import type { Sustainability, SourcedEntry } from '$lib/types/database';
-	import { enumLabel } from '$lib/utils/sustainability';
+	import type { Sustainability, SourcedEntry } from '#lib/types/database.ts';
+	import { enumLabel } from '#lib/utils/sustainability.ts';
 
 	interface Props {
 		sustainability?: Sustainability;

@@ -24,7 +24,7 @@ const cloudProxy = vi.hoisted(() => ({
 	IS_CLOUD: false,
 	proxyGetToCloud: vi.fn()
 }));
-vi.mock('$lib/server/cloudProxy', () => ({
+vi.mock('#lib/server/cloudProxy.ts', () => ({
 	get IS_CLOUD() {
 		return cloudProxy.IS_CLOUD;
 	},
@@ -39,7 +39,7 @@ vi.mock('@sveltejs/kit', () => ({
 	})
 }));
 
-import { createSchemaHandler } from '$lib/server/schemaHandler';
+import { createSchemaHandler } from '#lib/server/schemaHandler.ts';
 
 describe('createSchemaHandler', () => {
 	beforeEach(() => {

@@ -54,7 +54,7 @@ const setup = vi.hoisted(() => {
 vi.mock('$app/environment', () => ({ browser: true }));
 
 import { theme } from '../theme';
-import { STORAGE_KEY_THEME } from '$lib/config/storageKeys';
+import { STORAGE_KEY_THEME } from '#lib/config/storageKeys.ts';
 
 function setSystemPrefersDark(prefersDark: boolean) {
 	const impl = (_q: string) => ({

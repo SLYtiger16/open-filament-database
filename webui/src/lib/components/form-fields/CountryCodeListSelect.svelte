@@ -1,9 +1,9 @@
 <script lang="ts">
 	import CountryCodeSelect from './CountryCodeSelect.svelte';
 	import Tooltip from './Tooltip.svelte';
-	import { Button } from '$lib/components/ui';
-	import { LABEL_CLASSES, REQUIRED_INDICATOR } from '$lib/styles/formStyles';
-	import { COUNTRY_SEARCH_PLACEHOLDER } from '$lib/config/messages';
+	import { Button } from '#lib/components/ui/index.ts';
+	import { LABEL_CLASSES, REQUIRED_INDICATOR } from '#lib/styles/formStyles.ts';
+	import { COUNTRY_SEARCH_PLACEHOLDER } from '#lib/config/messages.ts';
 
 	interface Props {
 		values: string[];
@@ -42,10 +42,7 @@
 		{#each values as _value, index (index)}
 			<div class="flex items-start gap-2">
 				<div class="flex-1">
-					<CountryCodeSelect
-						bind:value={values[index]}
-						{placeholder}
-					/>
+					<CountryCodeSelect bind:value={values[index]} {placeholder} />
 				</div>
 				<button
 					type="button"
@@ -53,7 +50,12 @@
 					class="mt-2 flex items-center rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
 					title="Remove"
 				>
-					<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						class="h-4 w-4"
+						viewBox="0 0 20 20"
+						fill="currentColor"
+					>
 						<path
 							fill-rule="evenodd"
 							d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
@@ -64,8 +66,17 @@
 			</div>
 		{/each}
 		<Button type="button" onclick={addField} variant="secondary" size="sm">
-			<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
-				<path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				class="mr-1 h-4 w-4"
+				viewBox="0 0 20 20"
+				fill="currentColor"
+			>
+				<path
+					fill-rule="evenodd"
+					d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+					clip-rule="evenodd"
+				/>
 			</svg>
 			Add
 		</Button>

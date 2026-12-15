@@ -4,8 +4,8 @@
  */
 
 import type { Cookies } from '@sveltejs/kit';
-import { dev } from '$app/environment';
-import { env } from '$env/dynamic/private';
+import { dev } from '$app/env';
+import { SIMPLYPRINT_BASE_URL, SIMPLYPRINT_API_URL } from '$app/env/private';
 
 const GH_COOKIE = 'ofd_gh_token';
 const SP_COOKIE = 'ofd_sp_token';
@@ -87,7 +87,9 @@ export async function exchangeCodeForToken(
 	return data.access_token;
 }
 
-export async function getGitHubUser(token: string): Promise<{ login: string; name: string; avatar_url: string }> {
+export async function getGitHubUser(
+	token: string
+): Promise<{ login: string; name: string; avatar_url: string }> {
 	const response = await fetch('https://api.github.com/user', {
 		headers: {
 			Authorization: `Bearer ${token}`,
@@ -107,9 +109,9 @@ export async function getGitHubUser(token: string): Promise<{ login: string; nam
 /** Base URLs for SimplyPrint, configurable for test environments.
  * The API lives at {domain}/api (not an api.{domain} subdomain) — matching the
  * official Cura/Fusion/Blender integrations. */
-const SP_DOMAIN = (env.SIMPLYPRINT_BASE_URL || 'simplyprint.io').replace(/^https?:\/\//, '');
+const SP_DOMAIN = (SIMPLYPRINT_BASE_URL || 'simplyprint.io').replace(/^https?:\/\//, '');
 // Strip any trailing slash so `${SP_API_BASE}/oauth2/Token` never doubles up.
-const SP_API_BASE = (env.SIMPLYPRINT_API_URL || `https://${SP_DOMAIN}/api`).replace(/\/+$/, '');
+const SP_API_BASE = (SIMPLYPRINT_API_URL || `https://${SP_DOMAIN}/api`).replace(/\/+$/, '');
 export const SP_AUTHORIZE_URL = `https://${SP_DOMAIN}/panel/oauth2/authorize`;
 
 export function getSimplyPrintToken(cookies: Cookies): string | undefined {

@@ -1,30 +1,55 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import type { Material, Filament } from '$lib/types/database';
-	import { Modal, MessageBanner, DeleteEntityModal, Button, EntityActionDropdown, CloudCompareModal, DuplicateOptionsModal } from '$lib/components/ui';
-	import { duplicateMaterialChildren, loadMaterialChildren, pasteMaterialChildren, loadFilamentChildren, pasteFilamentChildren } from '$lib/services/duplicateService';
-	import { MaterialForm, FilamentForm } from '$lib/components/forms';
-	import { fetchEntitySchema } from '$lib/services/schemaService';
-	import { BackButton } from '$lib/components/actions';
-	import { DataDisplay } from '$lib/components/layout';
-	import { EntityDetails, EntityCard, SlicerSettingsDisplay, ChildListPanel, SubmittedBanner, InFlightHint } from '$lib/components/entity';
-	import { createMessageHandler } from '$lib/utils/messageHandler.svelte';
-	import { createEntityState } from '$lib/utils/entityState.svelte';
-	import { createDeleteFlow } from '$lib/utils/useDeleteFlow.svelte';
-	import { createCopyAction, createDuplicateAction, createPasteHandler } from '$lib/utils/useEntityActions.svelte';
-	import { generateSlug, generateMaterialType } from '$lib/services/entityService';
-	import { db } from '$lib/services/database';
+	import type { Material, Filament } from '#lib/types/database.ts';
+	import {
+		Modal,
+		MessageBanner,
+		DeleteEntityModal,
+		Button,
+		EntityActionDropdown,
+		CloudCompareModal,
+		DuplicateOptionsModal
+	} from '#lib/components/ui/index.ts';
+	import {
+		duplicateMaterialChildren,
+		loadMaterialChildren,
+		pasteMaterialChildren,
+		loadFilamentChildren,
+		pasteFilamentChildren
+	} from '#lib/services/duplicateService.ts';
+	import { MaterialForm, FilamentForm } from '#lib/components/forms/index.ts';
+	import { fetchEntitySchema } from '#lib/services/schemaService.ts';
+	import { BackButton } from '#lib/components/actions/index.ts';
+	import { DataDisplay } from '#lib/components/layout/index.ts';
+	import {
+		EntityDetails,
+		EntityCard,
+		SlicerSettingsDisplay,
+		ChildListPanel,
+		SubmittedBanner,
+		InFlightHint
+	} from '#lib/components/entity/index.ts';
+	import { createMessageHandler } from '#lib/utils/messageHandler.svelte.ts';
+	import { createEntityState } from '#lib/utils/entityState.svelte.ts';
+	import { createDeleteFlow } from '#lib/utils/useDeleteFlow.svelte.ts';
+	import {
+		createCopyAction,
+		createDuplicateAction,
+		createPasteHandler
+	} from '#lib/utils/useEntityActions.svelte.ts';
+	import { generateSlug, generateMaterialType } from '#lib/services/entityService.ts';
+	import { db } from '#lib/services/database.ts';
 	import { untrack } from 'svelte';
-	import { useChangeTracking } from '$lib/stores/environment';
-	import { changes } from '$lib/stores/changes';
-	import { submittedStore } from '$lib/stores/submitted';
-	import { withDeletedStubs, getChildChangeProps } from '$lib/utils/deletedStubs';
-	import { getClipboard } from '$lib/services/clipboardService';
-	import { formDrafts } from '$lib/stores/formDrafts';
+	import { useChangeTracking } from '#lib/stores/environment.ts';
+	import { changes } from '#lib/stores/changes.ts';
+	import { submittedStore } from '#lib/stores/submitted.ts';
+	import { withDeletedStubs, getChildChangeProps } from '#lib/utils/deletedStubs.ts';
+	import { getClipboard } from '#lib/services/clipboardService.ts';
+	import { formDrafts } from '#lib/stores/formDrafts.ts';
 
-	let brandId: string = $derived($page.params.brand!);
-	let materialType: string = $derived($page.params.material!);
+	let brandId: string = $derived(page.params.brand!);
+	let materialType: string = $derived(page.params.material!);
 	let materialEditDraftKey = $derived(`edit:material:${brandId}:${materialType}`);
 	let filamentCreateDraftKey = $derived(`create:filament:${brandId}:${materialType}`);
 	let materialCreateDraftKey = $derived(`create:material:${brandId}`);
@@ -41,16 +66,18 @@
 	let duplicateMaterialError: string | null = $state(null);
 	let prefillFilamentData: Filament | null = $state(null);
 
-	let displayFilaments = $derived.by(() => withDeletedStubs({
-		changes: $changes,
-		submitted: submittedStore,
-		useChangeTracking: $useChangeTracking,
-		parentPath: `brands/${brandId}/materials/${materialType}`,
-		namespace: 'filaments',
-		items: filaments,
-		getKeys: (f) => [f.id, (f as any).slug],
-		buildStub: (id, name) => ({ id, slug: id, name } as unknown as Filament)
-	}));
+	let displayFilaments = $derived.by(() =>
+		withDeletedStubs({
+			changes: $changes,
+			submitted: submittedStore,
+			useChangeTracking: $useChangeTracking,
+			parentPath: `brands/${brandId}/materials/${materialType}`,
+			namespace: 'filaments',
+			items: filaments,
+			getKeys: (f) => [f.id, (f as any).slug],
+			buildStub: (id, name) => ({ id, slug: id, name }) as unknown as Filament
+		})
+	);
 
 	let filteredFilaments = $derived.by(() => {
 		const q = filamentSearch.toLowerCase().trim();
@@ -67,9 +94,7 @@
 
 	const entityState = createEntityState({
 		getEntityPath: () =>
-			material
-				? `brands/${brandId}/materials/${material.materialType ?? materialType}`
-				: null,
+			material ? `brands/${brandId}/materials/${material.materialType ?? materialType}` : null,
 		getEntity: () => material
 	});
 
@@ -95,16 +120,22 @@
 		prefillFilamentData = data as Filament;
 		entityState.openCreate();
 	});
-	const filamentPaste = createPasteHandler('filament', (data) => {
-		createError = null;
-		formDrafts.clear(filamentCreateDraftKey);
-		prefillFilamentData = data as Filament;
-		entityState.openCreate();
-	}, (data) => {
-		const filamentSlug = generateSlug(data.name);
-		return !!(filaments.find((f) => (f.slug ?? f.id).toLowerCase() === filamentSlug) ||
-			filaments.find((f) => f.name.toLowerCase() === data.name.trim().toLowerCase()));
-	});
+	const filamentPaste = createPasteHandler(
+		'filament',
+		(data) => {
+			createError = null;
+			formDrafts.clear(filamentCreateDraftKey);
+			prefillFilamentData = data as Filament;
+			entityState.openCreate();
+		},
+		(data) => {
+			const filamentSlug = generateSlug(data.name);
+			return !!(
+				filaments.find((f) => (f.slug ?? f.id).toLowerCase() === filamentSlug) ||
+				filaments.find((f) => f.name.toLowerCase() === data.name.trim().toLowerCase())
+			);
+		}
+	);
 
 	$effect(() => {
 		if (!entityState.showCreateModal) {
@@ -137,7 +168,8 @@
 					const materialPath = `brands/${brand}/materials/${matType}`;
 					const change = untrack(() => $changes.get(materialPath));
 					if (untrack(() => $useChangeTracking) && change?.operation === 'delete') {
-						error = 'This material has been deleted in your local changes. Export your changes to finalize the deletion.';
+						error =
+							'This material has been deleted in your local changes. Export your changes to finalize the deletion.';
 					} else {
 						error = 'Material not found';
 					}
@@ -149,7 +181,9 @@
 				materialSchema = schema;
 				siblingMaterials = allMaterials;
 				const trueOriginal = db.getOriginalMaterial(brand, matType);
-				originalMaterial = trueOriginal ? structuredClone(trueOriginal) : structuredClone(materialData);
+				originalMaterial = trueOriginal
+					? structuredClone(trueOriginal)
+					: structuredClone(materialData);
 				filaments = filamentsData;
 			} catch (e) {
 				if (gen !== loadGeneration) return;
@@ -168,14 +202,30 @@
 		messageHandler.clear();
 		try {
 			const existingType = material.materialType ?? materialType;
-			const updatedMaterial: Material = { ...(originalMaterial ?? material), ...data, id: existingType, materialType: existingType };
+
+			const updatedMaterial: Material = {
+				...(originalMaterial ?? material),
+				...data,
+				id: existingType,
+				materialType: existingType
+			};
+
 			const orig = originalMaterial ?? material;
 			if (!('material_class' in data)) {
 				delete (updatedMaterial as any).material_class;
-			} else if (orig && !('material_class' in (orig as Record<string, any>)) && data.material_class === 'FFF') {
+			} else if (
+				orig &&
+				!('material_class' in (orig as Record<string, any>)) &&
+				data.material_class === 'FFF'
+			) {
 				delete (updatedMaterial as any).material_class;
 			}
-			const success = await db.saveMaterial(brandId, materialType, updatedMaterial, originalMaterial ?? material);
+			const success = await db.saveMaterial(
+				brandId,
+				materialType,
+				updatedMaterial,
+				originalMaterial ?? material
+			);
 			if (success) {
 				material = updatedMaterial;
 				messageHandler.showSuccess('Material saved successfully!');
@@ -210,8 +260,10 @@
 		createError = null;
 		try {
 			const filamentSlug = generateSlug(data.name);
-			if (filaments.find((f) => (f.slug ?? f.id).toLowerCase() === filamentSlug) ||
-				filaments.find((f) => f.name.toLowerCase() === data.name.trim().toLowerCase())) {
+			if (
+				filaments.find((f) => (f.slug ?? f.id).toLowerCase() === filamentSlug) ||
+				filaments.find((f) => f.name.toLowerCase() === data.name.trim().toLowerCase())
+			) {
 				createError = `Filament "${data.name}" already exists in this material`;
 				entityState.creating = false;
 				return;
@@ -247,7 +299,12 @@
 		duplicateMaterialError = null;
 		try {
 			const newMaterialType = generateMaterialType(data.material);
-			if (siblingMaterials.find((m) => (m.materialType || m.material || '').toLowerCase() === newMaterialType.toLowerCase())) {
+			if (
+				siblingMaterials.find(
+					(m) =>
+						(m.materialType || m.material || '').toLowerCase() === newMaterialType.toLowerCase()
+				)
+			) {
 				duplicateMaterialError = `Material "${data.material}" already exists in this brand`;
 				entityState.creating = false;
 				return;
@@ -256,14 +313,24 @@
 			if (result.success && result.materialType) {
 				if (materialDuplicate.withChildren && material) {
 					try {
-						await duplicateMaterialChildren(brandId, material.materialType ?? materialType, brandId, result.materialType, true);
-					} catch (e) { console.error('Failed to duplicate children:', e); }
+						await duplicateMaterialChildren(
+							brandId,
+							material.materialType ?? materialType,
+							brandId,
+							result.materialType,
+							true
+						);
+					} catch (e) {
+						console.error('Failed to duplicate children:', e);
+					}
 				}
 				const clip = getClipboard();
 				if (clip?.children && entityState.showPasteModal) {
 					try {
 						await pasteMaterialChildren(brandId, result.materialType, clip.children);
-					} catch (e) { console.error('Failed to paste children:', e); }
+					} catch (e) {
+						console.error('Failed to paste children:', e);
+					}
 				}
 				messageHandler.showSuccess('Material created successfully!');
 				formDrafts.clear(materialCreateDraftKey);
@@ -307,14 +374,16 @@
 	<title>{material ? `${material.material}` : 'Material Not Found'}</title>
 </svelte:head>
 
-<div class="container mx-auto px-4 py-8 max-w-6xl">
+<div class="container mx-auto max-w-6xl px-4 py-8">
 	<BackButton href="/brands/{brandId}" label="Brand" />
 
 	<DataDisplay {loading} {error} data={material}>
 		{#snippet children(materialData)}
 			<header class="mb-6">
-				<h1 class="text-3xl font-bold mb-2">{materialData.material}</h1>
-				<p class="text-muted-foreground">ID: {String(materialData.materialType ?? materialType).toUpperCase()}</p>
+				<h1 class="mb-2 text-3xl font-bold">{materialData.material}</h1>
+				<p class="text-muted-foreground">
+					ID: {String(materialData.materialType ?? materialType).toUpperCase()}
+				</p>
 			</header>
 
 			{#if entityState.hasLocalChanges}
@@ -326,24 +395,42 @@
 				<MessageBanner type={messageHandler.type} message={messageHandler.message} />
 			{/if}
 
-			<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-				<EntityDetails entity={materialData} title="Material Details"
+			<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+				<EntityDetails
+					entity={materialData}
+					title="Material Details"
 					fields={[
 						{ key: 'material', label: 'Material Type' },
 						{ key: 'material_class', label: 'Material Class', hide: (v) => !v },
-						{ key: 'default_max_dry_temperature', label: 'Max Dry Temperature', format: (v) => `${v}°C`, hide: (v) => !v },
-						{ key: 'default_slicer_settings', label: 'Default Slicer Settings', hide: (v) => !v || Object.keys(v).length === 0, customRender: slicerSettingsRender }
-					]}>
+						{
+							key: 'default_max_dry_temperature',
+							label: 'Max Dry Temperature',
+							format: (v) => `${v}°C`,
+							hide: (v) => !v
+						},
+						{
+							key: 'default_slicer_settings',
+							label: 'Default Slicer Settings',
+							hide: (v) => !v || Object.keys(v).length === 0,
+							customRender: slicerSettingsRender
+						}
+					]}
+				>
 					{#snippet actions()}
 						<div class="flex gap-2">
 							<Button onclick={entityState.openEdit} variant="primary">Edit</Button>
 							<EntityActionDropdown
-								entityType="material" entityData={materialData}
+								entityType="material"
+								entityData={materialData}
 								entityPath="brands/{brandId}/materials/{materialType}"
 								isLocalCreate={entityState.isLocalCreate}
 								onDuplicate={() => materialDuplicate.request(materialData)}
-								onCopyRequest={() => materialCopy.request(materialData, `brands/${brandId}/materials/${materialType}`)}
-								onPaste={(data) => { formDrafts.clear(materialCreateDraftKey); entityState.openPaste(data); }}
+								onCopyRequest={() =>
+									materialCopy.request(materialData, `brands/${brandId}/materials/${materialType}`)}
+								onPaste={(data) => {
+									formDrafts.clear(materialCreateDraftKey);
+									entityState.openPaste(data);
+								}}
 								onDelete={openDeleteMaterial}
 								onViewDiff={entityState.openCloudCompare}
 								parentNames={{ brand: '' }}
@@ -352,27 +439,50 @@
 					{/snippet}
 				</EntityDetails>
 
-				<ChildListPanel title="Filaments" addLabel="Add Filament"
-					onAdd={() => { createError = null; entityState.openCreate(); }}
-					itemCount={displayFilaments.length} emptyMessage="No filaments found for this material."
-					searchQuery={filamentSearch} onSearch={(v) => filamentSearch = v}
-					searchPlaceholder="Search filaments..." filteredCount={filteredFilaments.length}
-					childEntityType="filament" onPaste={filamentPaste}>
+				<ChildListPanel
+					title="Filaments"
+					addLabel="Add Filament"
+					onAdd={() => {
+						createError = null;
+						entityState.openCreate();
+					}}
+					itemCount={displayFilaments.length}
+					emptyMessage="No filaments found for this material."
+					searchQuery={filamentSearch}
+					onSearch={(v) => (filamentSearch = v)}
+					searchPlaceholder="Search filaments..."
+					filteredCount={filteredFilaments.length}
+					childEntityType="filament"
+					onPaste={filamentPaste}
+				>
 					{#each filteredFilaments as filament}
 						{@const filamentHref = `/brands/${brandId}/${materialType}/${filament.slug ?? filament.id}`}
 						{@const filamentPath = `brands/${brandId}/materials/${materialType}/filaments/${filament.slug ?? filament.id}`}
-						{@const changeProps = getChildChangeProps($changes, $useChangeTracking, filamentPath, submittedStore)}
-						<EntityCard entity={filament} href={filamentHref} name={filament.name}
-							id={filament.slug ?? filament.id} hoverColor="blue" showLogo={false}
+						{@const changeProps = getChildChangeProps(
+							$changes,
+							$useChangeTracking,
+							filamentPath,
+							submittedStore
+						)}
+						<EntityCard
+							entity={filament}
+							href={filamentHref}
+							name={filament.name}
+							id={filament.slug ?? filament.id}
+							hoverColor="blue"
+							showLogo={false}
 							badge={filament.discontinued ? { text: 'Discontinued', color: 'red' } : undefined}
-							hasLocalChanges={changeProps.hasLocalChanges} localChangeType={changeProps.localChangeType}
-							hasSubmittedChanges={changeProps.hasSubmittedChanges} submittedChangeType={changeProps.submittedChangeType}
+							hasLocalChanges={changeProps.hasLocalChanges}
+							localChangeType={changeProps.localChangeType}
+							hasSubmittedChanges={changeProps.hasSubmittedChanges}
+							submittedChangeType={changeProps.submittedChangeType}
 							submittedPrNumber={changeProps.submittedPrNumber}
 							entityType="filament"
 							onCopy={() => filamentCopy.request(filament, filamentPath)}
 							onDuplicate={() => filamentDuplicate.request(filament)}
 							onPaste={filamentPaste}
-							onDelete={changeProps.localChangeType === 'delete' || changeProps.submittedChangeType === 'delete'
+							onDelete={changeProps.localChangeType === 'delete' ||
+							changeProps.submittedChangeType === 'delete'
 								? undefined
 								: () => openDeleteFilament(filament)}
 						/>
@@ -383,57 +493,146 @@
 	</DataDisplay>
 </div>
 
-<Modal show={entityState.showEditModal} title="Edit Material" onClose={entityState.closeEdit} maxWidth="5xl" height="3/4">
+<Modal
+	show={entityState.showEditModal}
+	title="Edit Material"
+	onClose={entityState.closeEdit}
+	maxWidth="5xl"
+	height="3/4"
+>
 	{#if material && materialSchema}
-		<MaterialForm entity={material} schema={materialSchema} draftKey={materialEditDraftKey}
-			config={{ excludeEnumValues: { material: siblingMaterials.filter(m => m.material !== material?.material).map(m => m.material) } }}
-			onSubmit={handleSubmit} saving={entityState.saving} />
+		<MaterialForm
+			entity={material}
+			schema={materialSchema}
+			draftKey={materialEditDraftKey}
+			config={{
+				excludeEnumValues: {
+					material: siblingMaterials
+						.filter((m) => m.material !== material?.material)
+						.map((m) => m.material)
+				}
+			}}
+			onSubmit={handleSubmit}
+			saving={entityState.saving}
+		/>
 	{/if}
 </Modal>
 
-<DeleteEntityModal show={deleteFlow.show} source={deleteFlow.source} isLocalCreate={deleteFlow.isLocalCreate}
-	cascadeWarning={deleteFlow.cascadeWarning} busy={deleteFlow.busy} resolving={deleteFlow.resolving} error={deleteFlow.error}
-	onClose={deleteFlow.close} onConfirm={deleteFlow.confirm} />
+<DeleteEntityModal
+	show={deleteFlow.show}
+	source={deleteFlow.source}
+	isLocalCreate={deleteFlow.isLocalCreate}
+	cascadeWarning={deleteFlow.cascadeWarning}
+	busy={deleteFlow.busy}
+	resolving={deleteFlow.resolving}
+	error={deleteFlow.error}
+	onClose={deleteFlow.close}
+	onConfirm={deleteFlow.confirm}
+/>
 
 <!-- Copy/Duplicate options modals (material-level) -->
-<DuplicateOptionsModal show={materialCopy.showOptions} onClose={materialCopy.close} onSelect={materialCopy.select} title="Copy Material"
-	childrenDescription="Copies all filaments and variants into the clipboard along with the material." />
-<DuplicateOptionsModal show={materialDuplicate.showOptions} onClose={materialDuplicate.close} onSelect={materialDuplicate.select} title="Duplicate Material"
-	childrenDescription="Copies all filaments and variants under this material into the new duplicate." />
+<DuplicateOptionsModal
+	show={materialCopy.showOptions}
+	onClose={materialCopy.close}
+	onSelect={materialCopy.select}
+	title="Copy Material"
+	childrenDescription="Copies all filaments and variants into the clipboard along with the material."
+/>
+<DuplicateOptionsModal
+	show={materialDuplicate.showOptions}
+	onClose={materialDuplicate.close}
+	onSelect={materialDuplicate.select}
+	title="Duplicate Material"
+	childrenDescription="Copies all filaments and variants under this material into the new duplicate."
+/>
 
 <!-- Copy/Duplicate options modals (filament cards) -->
-<DuplicateOptionsModal show={filamentCopy.showOptions} onClose={filamentCopy.close} onSelect={filamentCopy.select} title="Copy Filament"
-	childrenDescription="Copies all variants into the clipboard along with the filament." />
-<DuplicateOptionsModal show={filamentDuplicate.showOptions} onClose={filamentDuplicate.close} onSelect={filamentDuplicate.select} title="Duplicate Filament"
-	childrenDescription="Copies all variants under this filament into the new duplicate." />
+<DuplicateOptionsModal
+	show={filamentCopy.showOptions}
+	onClose={filamentCopy.close}
+	onSelect={filamentCopy.select}
+	title="Copy Filament"
+	childrenDescription="Copies all variants into the clipboard along with the filament."
+/>
+<DuplicateOptionsModal
+	show={filamentDuplicate.showOptions}
+	onClose={filamentDuplicate.close}
+	onSelect={filamentDuplicate.select}
+	title="Duplicate Filament"
+	childrenDescription="Copies all variants under this filament into the new duplicate."
+/>
 
 <!-- Duplicate/Paste Material Modals -->
-<Modal show={entityState.showDuplicateModal} title="Duplicate Material" onClose={entityState.closeDuplicate} maxWidth="5xl" height="3/4">
+<Modal
+	show={entityState.showDuplicateModal}
+	title="Duplicate Material"
+	onClose={entityState.closeDuplicate}
+	maxWidth="5xl"
+	height="3/4"
+>
 	{#if duplicateMaterialError}<MessageBanner type="error" message={duplicateMaterialError} />{/if}
 	{#if entityState.duplicateData && materialSchema}
-		<MaterialForm entity={entityState.duplicateData} schema={materialSchema} draftKey={materialCreateDraftKey}
-			config={{ excludeEnumValues: { material: siblingMaterials.map(m => m.material) } }}
-			onSubmit={handleDuplicateMaterialSubmit} saving={entityState.creating} />
+		<MaterialForm
+			entity={entityState.duplicateData}
+			schema={materialSchema}
+			draftKey={materialCreateDraftKey}
+			config={{
+				excludeEnumValues: { material: siblingMaterials.map((m) => m.material) }
+			}}
+			onSubmit={handleDuplicateMaterialSubmit}
+			saving={entityState.creating}
+		/>
 	{/if}
 </Modal>
-<Modal show={entityState.showPasteModal} title="Paste Material" onClose={entityState.closePaste} maxWidth="5xl" height="3/4">
+<Modal
+	show={entityState.showPasteModal}
+	title="Paste Material"
+	onClose={entityState.closePaste}
+	maxWidth="5xl"
+	height="3/4"
+>
 	{#if duplicateMaterialError}<MessageBanner type="error" message={duplicateMaterialError} />{/if}
 	{#if entityState.pasteData && materialSchema}
-		<MaterialForm entity={entityState.pasteData} schema={materialSchema} draftKey={materialCreateDraftKey}
-			config={{ excludeEnumValues: { material: siblingMaterials.map(m => m.material) } }}
-			onSubmit={handleDuplicateMaterialSubmit} saving={entityState.creating} />
+		<MaterialForm
+			entity={entityState.pasteData}
+			schema={materialSchema}
+			draftKey={materialCreateDraftKey}
+			config={{
+				excludeEnumValues: { material: siblingMaterials.map((m) => m.material) }
+			}}
+			onSubmit={handleDuplicateMaterialSubmit}
+			saving={entityState.creating}
+		/>
 	{/if}
 </Modal>
 
-<CloudCompareModal show={entityState.showCloudCompareModal} onClose={entityState.closeCloudCompare}
-	title="Compare Material with Cloud" currentData={material} apiPath="/api/brands/{brandId}/materials/{materialType}" />
+<CloudCompareModal
+	show={entityState.showCloudCompareModal}
+	onClose={entityState.closeCloudCompare}
+	title="Compare Material with Cloud"
+	currentData={material}
+	apiPath="/api/brands/{brandId}/materials/{materialType}"
+/>
 
-<Modal show={entityState.showCreateModal} title="Create New Filament"
-	onClose={() => { createError = null; entityState.closeCreate(); }} maxWidth="5xl">
+<Modal
+	show={entityState.showCreateModal}
+	title="Create New Filament"
+	onClose={() => {
+		createError = null;
+		entityState.closeCreate();
+	}}
+	maxWidth="5xl"
+>
 	{#if createError}<MessageBanner type="error" message={createError} />{/if}
 	<InFlightHint path="brands/{brandId}/materials/{materialType}" label="material" />
 	<div class="h-[70vh]">
-		<FilamentForm filament={prefillFilamentData ?? undefined} draftKey={filamentCreateDraftKey}
-			{brandId} {materialType} onSubmit={handleCreateFilament} saving={entityState.creating} />
+		<FilamentForm
+			filament={prefillFilamentData ?? undefined}
+			draftKey={filamentCreateDraftKey}
+			{brandId}
+			{materialType}
+			onSubmit={handleCreateFilament}
+			saving={entityState.creating}
+		/>
 	</div>
 </Modal>

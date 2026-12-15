@@ -15,7 +15,7 @@ const apiBaseUrlStore = vi.hoisted(() => {
 	return writable<string>('');
 });
 
-vi.mock('$lib/stores/environment', () => ({
+vi.mock('#lib/stores/environment.ts', () => ({
 	apiBaseUrl: apiBaseUrlStore
 }));
 

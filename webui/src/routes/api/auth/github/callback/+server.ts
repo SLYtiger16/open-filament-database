@@ -1,8 +1,8 @@
 import { redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { env } from '$env/dynamic/public';
-import { env as privateEnv } from '$env/dynamic/private';
-import { exchangeCodeForToken, safeReturnPath, setGitHubToken } from '$lib/server/auth';
+import { PUBLIC_GITHUB_CLIENT_ID } from '$app/env/public';
+import { GITHUB_CLIENT_SECRET } from '$app/env/private';
+import { exchangeCodeForToken, safeReturnPath, setGitHubToken } from '#lib/server/auth.ts';
 
 const STATE_COOKIE = 'ofd_gh_oauth_state';
 const RETURN_COOKIE = 'ofd_gh_oauth_return';
@@ -25,13 +25,13 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		throw redirect(302, '/?auth_error=no_code');
 	}
 
-	if (!env.PUBLIC_GITHUB_CLIENT_ID || !privateEnv.GITHUB_CLIENT_SECRET) {
+	if (!PUBLIC_GITHUB_CLIENT_ID || !GITHUB_CLIENT_SECRET) {
 		throw redirect(302, '/?auth_error=not_configured');
 	}
 
 	let token: string;
 	try {
-		token = await exchangeCodeForToken(code, env.PUBLIC_GITHUB_CLIENT_ID, privateEnv.GITHUB_CLIENT_SECRET);
+		token = await exchangeCodeForToken(code, PUBLIC_GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET);
 	} catch (error) {
 		console.error('GitHub OAuth callback error:', error);
 		throw redirect(302, '/?auth_error=exchange_failed');

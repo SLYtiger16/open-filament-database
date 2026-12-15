@@ -10,10 +10,10 @@
  */
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { env as privateEnv } from '$env/dynamic/private';
-import { getPullRequest } from '$lib/server/github';
-import { getInstallationToken } from '$lib/server/githubApp';
-import { getUuidByPrNumber, getSubmission, updateStatus } from '$lib/server/submissionStore';
+import { GITHUB_UPSTREAM_OWNER, GITHUB_UPSTREAM_REPO } from '$app/env/private';
+import { getPullRequest } from '#lib/server/github.ts';
+import { getInstallationToken } from '#lib/server/githubApp.ts';
+import { getUuidByPrNumber, getSubmission, updateStatus } from '#lib/server/submissionStore.ts';
 
 type Status = 'open' | 'merged' | 'closed' | 'changes_requested' | 'unknown';
 
@@ -33,13 +33,12 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	// Sanitize: positive integers, unique, capped.
-	const prNumbers = [...new Set(raw.filter((n): n is number => Number.isInteger(n) && n > 0))].slice(
-		0,
-		MAX_PRS
-	);
+	const prNumbers = [
+		...new Set(raw.filter((n): n is number => Number.isInteger(n) && n > 0))
+	].slice(0, MAX_PRS);
 
-	const owner = privateEnv.GITHUB_UPSTREAM_OWNER;
-	const repo = privateEnv.GITHUB_UPSTREAM_REPO;
+	const owner = GITHUB_UPSTREAM_OWNER;
+	const repo = GITHUB_UPSTREAM_REPO;
 	if (!owner || !repo) {
 		return json({ error: 'Upstream repo not configured' }, { status: 500 });
 	}

@@ -6,9 +6,9 @@
  * user settings. "Settings" is defined by SETTINGS_STORAGE_KEYS — every other
  * localStorage key is removed, and the IndexedDB image cache is dropped too.
  */
-import { browser } from '$app/environment';
-import * as imageDb from '$lib/services/imageDb';
-import { SETTINGS_STORAGE_KEYS } from '$lib/config/storageKeys';
+import { browser } from '$app/env';
+import * as imageDb from '#lib/services/imageDb.ts';
+import { SETTINGS_STORAGE_KEYS } from '#lib/config/storageKeys.ts';
 
 /**
  * Remove all localStorage entries except the settings allowlist, and clear the

@@ -1,6 +1,6 @@
 import { writable, derived } from 'svelte/store';
-import { browser } from '$app/environment';
-import { env } from '$env/dynamic/public';
+import { browser } from '$app/env';
+import { PUBLIC_APP_MODE, PUBLIC_API_BASE_URL } from '$app/env/public';
 
 /**
  * Detect if we're running in local mode or cloud mode
@@ -10,7 +10,7 @@ import { env } from '$env/dynamic/public';
 function detectEnvironment(): 'local' | 'cloud' {
 	// Use the PUBLIC_APP_MODE environment variable
 	// Valid values are 'local' or 'cloud'
-	const mode = env.PUBLIC_APP_MODE?.toLowerCase();
+	const mode = PUBLIC_APP_MODE?.toLowerCase();
 
 	// In browser, allow localStorage override for testing (dev only)
 	if (browser && import.meta.env.DEV) {
@@ -39,7 +39,7 @@ function getApiBaseUrl(): string {
 
 	// Cloud mode uses the configured external API URL
 	// Default to the official API if not configured
-	const apiUrl = env.PUBLIC_API_BASE_URL || 'https://api.openfilamentdatabase.org';
+	const apiUrl = PUBLIC_API_BASE_URL || 'https://api.openfilamentdatabase.org';
 
 	// Remove trailing slash for consistency
 	return apiUrl.endsWith('/') ? apiUrl.slice(0, -1) : apiUrl;
@@ -55,4 +55,3 @@ export const apiBaseUrl = writable<string>(getApiBaseUrl());
  * True in both local and cloud modes — decoupled from data source.
  */
 export const useChangeTracking = derived(environment, () => true);
-

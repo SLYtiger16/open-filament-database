@@ -10,7 +10,7 @@
  */
 
 import { get } from 'svelte/store';
-import { changeStore } from '$lib/stores/changes';
+import { changeStore } from '#lib/stores/changes.ts';
 
 // ============ ID Generation ============
 

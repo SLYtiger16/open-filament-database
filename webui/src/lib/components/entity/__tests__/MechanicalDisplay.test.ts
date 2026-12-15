@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
-import type { MechanicalProperty } from '$lib/types/database';
+import type { MechanicalProperty } from '#lib/types/database.ts';
 import MechanicalDisplay from '../MechanicalDisplay.svelte';
 
 const SOURCE = {

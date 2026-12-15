@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { isRedirect } from '@sveltejs/kit';
-import { safeReturnPath } from '$lib/server/auth';
+import { safeReturnPath } from '#lib/server/auth.ts';
 
 const mocks = vi.hoisted(() => ({
 	getGitHubToken: vi.fn(),
@@ -18,12 +18,12 @@ const mocks = vi.hoisted(() => ({
 	mergePullRequest: vi.fn()
 }));
 
-vi.mock('$lib/server/auth', async (importOriginal) => ({
-	...(await importOriginal<typeof import('$lib/server/auth')>()),
+vi.mock('#lib/server/auth.ts', async (importOriginal) => ({
+	...(await importOriginal<typeof import('#lib/server/auth.ts')>()),
 	getGitHubToken: mocks.getGitHubToken,
 	getGitHubUser: mocks.getGitHubUser
 }));
-vi.mock('$lib/server/github', () => ({
+vi.mock('#lib/server/github.ts', () => ({
 	MERGE_PERMISSIONS: new Set(['admin', 'maintain', 'write']),
 	getRepoPermission: mocks.getRepoPermission,
 	getPullRequestForReview: mocks.getPullRequestForReview,
@@ -33,7 +33,7 @@ vi.mock('$lib/server/github', () => ({
 }));
 
 import { load, actions } from '../../review/merge/[pr]/+page.server';
-import { LGTM_MESSAGE } from '$lib/config/reviewMessages';
+import { LGTM_MESSAGE } from '#lib/config/reviewMessages.ts';
 
 const PR = {
 	number: 42,

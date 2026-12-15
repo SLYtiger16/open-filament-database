@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
-	import { useChangeTracking, isCloudMode, apiBaseUrl } from '$lib/stores/environment';
-	import { changeStore } from '$lib/stores/changes';
-	import * as imageDb from '$lib/services/imageDb';
+	import { browser } from '$app/env';
+	import { useChangeTracking, isCloudMode, apiBaseUrl } from '#lib/stores/environment.ts';
+	import { changeStore } from '#lib/stores/changes.ts';
+	import * as imageDb from '#lib/services/imageDb.ts';
 
 	interface Props {
 		src: string;

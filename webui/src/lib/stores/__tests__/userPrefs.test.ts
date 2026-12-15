@@ -33,7 +33,7 @@ Object.defineProperty(globalThis, 'localStorage', {
 });
 
 import { userPrefs } from '../userPrefs';
-import { STORAGE_KEY_USER_PREFS } from '$lib/config/storageKeys';
+import { STORAGE_KEY_USER_PREFS } from '#lib/config/storageKeys.ts';
 
 describe('userPrefs store', () => {
 	beforeEach(() => {

@@ -5,17 +5,17 @@
 	 * rendered from its JSON schema so enums, descriptions and required markers have one
 	 * source.
 	 */
-	import { UrlField, TagInput, Tooltip } from '$lib/components/form-fields';
-	import { FixHint } from '$lib/components/ui';
-	import { INPUT_COMPACT_CLASSES, LABEL_COMPACT_CLASSES } from '$lib/styles/formStyles';
-	import { checkSourcedEntry, type EntryIssue } from '$lib/utils/dataQuality';
+	import { UrlField, TagInput, Tooltip } from '#lib/components/form-fields/index.ts';
+	import { FixHint } from '#lib/components/ui/index.ts';
+	import { INPUT_COMPACT_CLASSES, LABEL_COMPACT_CLASSES } from '#lib/styles/formStyles.ts';
+	import { checkSourcedEntry, type EntryIssue } from '#lib/utils/dataQuality.ts';
 	import {
 		enumLabel,
 		missingRequired,
 		schemaTypes,
 		type Entry,
 		type JsonSchema
-	} from '$lib/utils/sustainability';
+	} from '#lib/utils/sustainability.ts';
 
 	interface Props {
 		entry: Entry;

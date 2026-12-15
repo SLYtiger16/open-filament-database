@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Config } from '@sjsf/form';
-	import { Button } from '$lib/components/ui';
+	import { Button } from '#lib/components/ui/index.ts';
 
 	let {
 		type,
@@ -32,7 +32,10 @@
 		'object-property-remove': { variant: 'destructive', size: 'sm' }
 	};
 
-	const { variant, size } = buttonConfig[type] ?? { variant: 'secondary' as ButtonVariant, size: 'sm' as const };
+	const { variant, size } = buttonConfig[type] ?? {
+		variant: 'secondary' as ButtonVariant,
+		size: 'sm' as const
+	};
 </script>
 
 <Button type="button" {variant} {size} {disabled} {onclick}>

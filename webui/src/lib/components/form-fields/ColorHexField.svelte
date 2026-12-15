@@ -1,8 +1,8 @@
 <script lang="ts">
 	import Tooltip from './Tooltip.svelte';
-	import { PlusIcon, CloseIcon } from '$lib/components/icons';
-	import { LABEL_CLASSES, REQUIRED_INDICATOR } from '$lib/styles/formStyles';
-	import { packColorHex, type ColorHexValue } from '$lib/utils/colorHex';
+	import { PlusIcon, CloseIcon } from '#lib/components/icons/index.ts';
+	import { LABEL_CLASSES, REQUIRED_INDICATOR } from '#lib/styles/formStyles.ts';
+	import { packColorHex, type ColorHexValue } from '#lib/utils/colorHex.ts';
 
 	interface Props {
 		/** Single hex string, or an array of them for multi-colour variants. */
@@ -13,7 +13,13 @@
 		tooltip?: string;
 	}
 
-	let { value = $bindable(''), id = 'color-hex', label = '', required = false, tooltip = '' }: Props = $props();
+	let {
+		value = $bindable(''),
+		id = 'color-hex',
+		label = '',
+		required = false,
+		tooltip = ''
+	}: Props = $props();
 
 	// One row per colour, holding the digits only (the `#` is chrome). Empty entries
 	// are kept — a row the user just added has to stay put while they fill it in —
@@ -36,7 +42,10 @@
 
 	/** Strip the `#` prefix and any non-hex characters, then cap at 6 digits. */
 	function clean(raw: string): string {
-		return raw.replace(/[^0-9a-fA-F]/g, '').slice(0, 6).toUpperCase();
+		return raw
+			.replace(/[^0-9a-fA-F]/g, '')
+			.slice(0, 6)
+			.toUpperCase();
 	}
 
 	function setRow(index: number, raw: string) {
@@ -88,15 +97,19 @@
 		{#each rows as hex, index (index)}
 			{@const isIncomplete = hex.length > 0 && hex.length < 6}
 			<div class="flex gap-2">
-				<div class="flex flex-1 items-center bg-background border rounded-lg transition-colors {isIncomplete ? 'border-destructive ring-1 ring-destructive' : 'border-border'} focus-within:ring-2 focus-within:ring-ring focus-within:border-ring">
-					<span class="pl-3 pr-3 text-muted-foreground font-mono select-none">#</span>
+				<div
+					class="flex flex-1 items-center rounded-lg border bg-background transition-colors {isIncomplete
+						? 'border-destructive ring-1 ring-destructive'
+						: 'border-border'} focus-within:border-ring focus-within:ring-2 focus-within:ring-ring"
+				>
+					<span class="pr-3 pl-3 font-mono text-muted-foreground select-none">#</span>
 					<input
 						id={rowId(index)}
 						type="text"
 						value={hex}
 						oninput={(e) => handleTextInput(index, e)}
 						onpaste={(e) => handlePaste(index, e)}
-						class="flex-1 pr-3 py-2 bg-transparent border-0 border-l border-border text-foreground font-mono outline-none uppercase"
+						class="flex-1 border-0 border-l border-border bg-transparent py-2 pr-3 font-mono text-foreground uppercase outline-none"
 						placeholder="FF5733"
 						maxlength="6"
 						aria-label={rows.length > 1 ? `Color ${index + 1} hex` : undefined}
@@ -106,14 +119,14 @@
 					type="color"
 					value={pickerValue(hex)}
 					oninput={(e) => handleColorPicker(index, e)}
-					class="w-10 h-10 cursor-pointer shrink-0 rounded-md border border-border bg-background [&::-webkit-color-swatch-wrapper]:p-1 [&::-webkit-color-swatch]:rounded [&::-webkit-color-swatch]:border-none [&::-moz-color-swatch]:rounded [&::-moz-color-swatch]:border-none"
+					class="h-10 w-10 shrink-0 cursor-pointer rounded-md border border-border bg-background [&::-moz-color-swatch]:rounded [&::-moz-color-swatch]:border-none [&::-webkit-color-swatch]:rounded [&::-webkit-color-swatch]:border-none [&::-webkit-color-swatch-wrapper]:p-1"
 					aria-label={rows.length > 1 ? `Color ${index + 1} picker` : 'Color picker'}
 				/>
 				{#if index === 0}
 					<button
 						type="button"
 						onclick={addColor}
-						class="w-10 h-10 flex items-center justify-center shrink-0 rounded-md border border-dashed border-border bg-background text-muted-foreground hover:text-foreground hover:border-ring focus:outline-none focus:ring-2 focus:ring-ring"
+						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-dashed border-border bg-background text-muted-foreground hover:border-ring hover:text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
 						title="Add another color (for multi-color filaments)"
 						aria-label="Add another color"
 					>
@@ -123,7 +136,7 @@
 					<button
 						type="button"
 						onclick={() => removeColor(index)}
-						class="w-10 h-10 flex items-center justify-center shrink-0 rounded-md border border-border bg-background text-muted-foreground hover:text-destructive hover:border-destructive focus:outline-none focus:ring-2 focus:ring-ring"
+						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:border-destructive hover:text-destructive focus:ring-2 focus:ring-ring focus:outline-none"
 						title="Remove this color"
 						aria-label="Remove color {index + 1}"
 					>
@@ -134,14 +147,14 @@
 		{/each}
 	</div>
 	{#if incompleteCount > 0}
-		<p class="text-sm text-destructive mt-1">
+		<p class="mt-1 text-sm text-destructive">
 			{incompleteCount > 1 ? 'Each color hex' : 'Color hex'} must be exactly 6 characters
 		</p>
 	{:else if hasEmptyRow}
-		<p class="text-sm text-destructive mt-1">Fill in or remove the empty color</p>
+		<p class="mt-1 text-sm text-destructive">Fill in or remove the empty color</p>
 	{/if}
 	{#if rows.length > 1}
-		<p class="text-xs text-muted-foreground mt-1">
+		<p class="mt-1 text-xs text-muted-foreground">
 			Multi-color variant — the first color is the primary one.
 		</p>
 	{/if}

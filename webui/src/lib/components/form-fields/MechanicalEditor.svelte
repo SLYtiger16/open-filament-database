@@ -6,28 +6,28 @@
 	 * Copy, never compute: the quote must contain the value (and ±) as written, in the
 	 * unit the data sheet uses. psi stays psi, and XY and Z are never averaged.
 	 */
-	import { Button } from '$lib/components/ui';
-	import { TrashIcon, PlusIcon } from '$lib/components/icons';
+	import { Button } from '#lib/components/ui/index.ts';
+	import { TrashIcon, PlusIcon } from '#lib/components/icons/index.ts';
 	import {
 		CARD_CLASSES,
 		CARD_HEADER_CLASSES,
 		DOT_INDICATOR,
 		LABEL_COMPACT_CLASSES
-	} from '$lib/styles/formStyles';
+	} from '#lib/styles/formStyles.ts';
 	import {
 		checkMechanicalEntry,
 		findDuplicateMechanical,
 		MECHANICAL_VALUE_FIELDS,
 		type EntryIssue
-	} from '$lib/utils/dataQuality';
+	} from '#lib/utils/dataQuality.ts';
 	import {
 		OPTION_LABELS,
 		newMechanicalEntry,
 		propertyLabel,
 		specimenSchema,
 		valueFieldsSchema
-	} from '$lib/utils/mechanical';
-	import type { Entry, JsonSchema } from '$lib/utils/sustainability';
+	} from '#lib/utils/mechanical.ts';
+	import type { Entry, JsonSchema } from '#lib/utils/sustainability.ts';
 	import SourcedEntryFields from './SourcedEntryFields.svelte';
 	import Tooltip from './Tooltip.svelte';
 

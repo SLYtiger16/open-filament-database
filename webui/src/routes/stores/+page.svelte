@@ -1,25 +1,29 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import type { Store } from '$lib/types/database';
-	import { db } from '$lib/services/database';
-	import { Modal, MessageBanner, Button, LoadingSpinner } from '$lib/components/ui';
-	import { StoreForm } from '$lib/components/forms';
-	import { DataDisplay } from '$lib/components/layout';
-	import { EntityCard } from '$lib/components/entity';
-	import { createMessageHandler } from '$lib/utils/messageHandler.svelte';
-	import { createEntityState } from '$lib/utils/entityState.svelte';
-	import { generateSlug } from '$lib/services/entityService';
-	import { saveLogoImage } from '$lib/utils/logoManagement';
-	import { useChangeTracking } from '$lib/stores/environment';
-	import { changes } from '$lib/stores/changes';
-	import { submittedStore } from '$lib/stores/submitted';
-	import { withDeletedStubs, getChildChangeProps } from '$lib/utils/deletedStubs';
-	import { BackButton } from '$lib/components';
-	import { fetchEntitySchema } from '$lib/services/schemaService';
-	import { hasCompatibleClipboard } from '$lib/services/clipboardService';
-	import { createCopyAction, createDuplicateAction, createPasteHandler } from '$lib/utils/useEntityActions.svelte';
-	import { formDrafts } from '$lib/stores/formDrafts';
+	import type { Store } from '#lib/types/database.ts';
+	import { db } from '#lib/services/database.ts';
+	import { Modal, MessageBanner, Button, LoadingSpinner } from '#lib/components/ui/index.ts';
+	import { StoreForm } from '#lib/components/forms/index.ts';
+	import { DataDisplay } from '#lib/components/layout/index.ts';
+	import { EntityCard } from '#lib/components/entity/index.ts';
+	import { createMessageHandler } from '#lib/utils/messageHandler.svelte.ts';
+	import { createEntityState } from '#lib/utils/entityState.svelte.ts';
+	import { generateSlug } from '#lib/services/entityService.ts';
+	import { saveLogoImage } from '#lib/utils/logoManagement.ts';
+	import { useChangeTracking } from '#lib/stores/environment.ts';
+	import { changes } from '#lib/stores/changes.ts';
+	import { submittedStore } from '#lib/stores/submitted.ts';
+	import { withDeletedStubs, getChildChangeProps } from '#lib/utils/deletedStubs.ts';
+	import { BackButton } from '#lib/components/index.ts';
+	import { fetchEntitySchema } from '#lib/services/schemaService.ts';
+	import { hasCompatibleClipboard } from '#lib/services/clipboardService.ts';
+	import {
+		createCopyAction,
+		createDuplicateAction,
+		createPasteHandler
+	} from '#lib/utils/useEntityActions.svelte.ts';
+	import { formDrafts } from '#lib/stores/formDrafts.ts';
 
 	const STORE_CREATE_DRAFT_KEY = 'create:store';
 
@@ -28,15 +32,26 @@
 	let error: string | null = $state(null);
 	let schema: any = $state(null);
 
-	let displayStores = $derived.by(() => withDeletedStubs({
-		changes: $changes,
-		submitted: submittedStore,
-		useChangeTracking: $useChangeTracking,
-		rootNamespace: 'stores',
-		items: stores,
-		getKeys: (s) => [s.id, s.slug],
-		buildStub: (id, name) => ({ id, slug: id, name, logo: '', storefront_url: '', ships_from: [], ships_to: [] } as Store)
-	}));
+	let displayStores = $derived.by(() =>
+		withDeletedStubs({
+			changes: $changes,
+			submitted: submittedStore,
+			useChangeTracking: $useChangeTracking,
+			rootNamespace: 'stores',
+			items: stores,
+			getKeys: (s) => [s.id, s.slug],
+			buildStub: (id, name) =>
+				({
+					id,
+					slug: id,
+					name,
+					logo: '',
+					storefront_url: '',
+					ships_from: [],
+					ships_to: []
+				}) as Store
+		})
+	);
 
 	const messageHandler = createMessageHandler();
 
@@ -50,14 +65,16 @@
 	let prefillStoreData: Store | null = $state(null);
 
 	function newStore(): Store {
-		return prefillStoreData ?? {
-			id: '',
-			name: '',
-			logo: '',
-			storefront_url: '',
-			ships_from: [],
-			ships_to: []
-		};
+		return (
+			prefillStoreData ?? {
+				id: '',
+				name: '',
+				logo: '',
+				storefront_url: '',
+				ships_from: [],
+				ships_to: []
+			}
+		);
 	}
 
 	// Shared actions for store cards (no children, so no options modal)
@@ -67,15 +84,21 @@
 		prefillStoreData = data as Store;
 		openCreateModal();
 	});
-	const storePaste = createPasteHandler('store', (data) => {
-		formDrafts.clear(STORE_CREATE_DRAFT_KEY);
-		prefillStoreData = data as Store;
-		openCreateModal();
-	}, (data) => {
-		const slug = generateSlug(data.name);
-		return !!(stores.find((s) => (s.slug ?? s.id).toLowerCase() === slug.toLowerCase()) ||
-			stores.find((s) => s.name.toLowerCase() === data.name.trim().toLowerCase()));
-	});
+	const storePaste = createPasteHandler(
+		'store',
+		(data) => {
+			formDrafts.clear(STORE_CREATE_DRAFT_KEY);
+			prefillStoreData = data as Store;
+			openCreateModal();
+		},
+		(data) => {
+			const slug = generateSlug(data.name);
+			return !!(
+				stores.find((s) => (s.slug ?? s.id).toLowerCase() === slug.toLowerCase()) ||
+				stores.find((s) => s.name.toLowerCase() === data.name.trim().toLowerCase())
+			);
+		}
+	);
 
 	$effect(() => {
 		if (!entityState.showCreateModal) {
@@ -125,11 +148,11 @@
 			const slug = generateSlug(data.name);
 
 			// Check for duplicate store by slug/path and by name
-			const duplicateBySlug = stores.find((s) =>
-				(s.slug ?? s.id).toLowerCase() === slug.toLowerCase()
+			const duplicateBySlug = stores.find(
+				(s) => (s.slug ?? s.id).toLowerCase() === slug.toLowerCase()
 			);
-			const duplicateByName = stores.find((s) =>
-				s.name.toLowerCase() === data.name.trim().toLowerCase()
+			const duplicateByName = stores.find(
+				(s) => s.name.toLowerCase() === data.name.trim().toLowerCase()
 			);
 			if (duplicateBySlug || duplicateByName) {
 				messageHandler.showError(`Store "${data.name}" already exists`);
@@ -182,21 +205,37 @@
 	<div class="mb-6">
 		<BackButton href="/" label="Home" />
 
-		<div class="flex items-center justify-between mb-2">
+		<div class="mb-2 flex items-center justify-between">
 			<h1 class="text-3xl font-bold">Stores</h1>
 			<div class="flex gap-2">
 				{#if hasCompatibleClipboard('store')}
 					<Button onclick={storePaste} variant="outline">
-						<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							class="h-5 w-5"
+							viewBox="0 0 20 20"
+							fill="currentColor"
+						>
 							<path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />
-							<path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z" />
+							<path
+								d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"
+							/>
 						</svg>
 						Paste Store
 					</Button>
 				{/if}
 				<Button onclick={openCreateModal}>
-					<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-						<path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						class="h-5 w-5"
+						viewBox="0 0 20 20"
+						fill="currentColor"
+					>
+						<path
+							fill-rule="evenodd"
+							d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+							clip-rule="evenodd"
+						/>
 					</svg>
 					Add Store
 				</Button>
@@ -207,10 +246,15 @@
 
 	<DataDisplay {loading} {error} data={displayStores}>
 		{#snippet children(storesList)}
-			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+			<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
 				{#each storesList as store}
 					{@const storePath = `stores/${store.slug ?? store.id}`}
-					{@const changeProps = getChildChangeProps($changes, $useChangeTracking, storePath, submittedStore)}
+					{@const changeProps = getChildChangeProps(
+						$changes,
+						$useChangeTracking,
+						storePath,
+						submittedStore
+					)}
 					<EntityCard
 						entity={store}
 						href="/stores/{store.slug ?? store.id}"
@@ -242,7 +286,12 @@
 	</DataDisplay>
 </div>
 
-<Modal show={entityState.showCreateModal} title="Create New Store" onClose={entityState.closeCreate} maxWidth="3xl">
+<Modal
+	show={entityState.showCreateModal}
+	title="Create New Store"
+	onClose={entityState.closeCreate}
+	maxWidth="3xl"
+>
 	{#if messageHandler.message}
 		<MessageBanner type={messageHandler.type} message={messageHandler.message} />
 	{/if}
@@ -259,7 +308,7 @@
 	{:else if schemaError}
 		<div class="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{schemaError}</div>
 	{:else}
-		<div class="flex justify-center items-center py-12">
+		<div class="flex items-center justify-center py-12">
 			<LoadingSpinner size="xl" class="text-primary" />
 		</div>
 	{/if}

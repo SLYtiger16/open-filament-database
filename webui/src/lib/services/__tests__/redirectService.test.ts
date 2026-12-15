@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
 	deleteEntity: vi.fn()
 }));
 
-vi.mock('$lib/services/database', () => ({
+vi.mock('#lib/services/database.ts', () => ({
 	db: {
 		getFilament: mocks.getFilament,
 		saveFilament: mocks.saveFilament,
@@ -34,7 +34,7 @@ vi.mock('$lib/services/database', () => ({
 	}
 }));
 
-vi.mock('$lib/services/entityService', () => ({
+vi.mock('#lib/services/entityService.ts', () => ({
 	deleteEntity: mocks.deleteEntity
 }));
 

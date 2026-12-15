@@ -1,4 +1,4 @@
-import type { SearchRecord } from '$lib/types/search';
+import type { SearchRecord } from '#lib/types/search.ts';
 
 /**
  * Build the flat search index from the cloud `json/all.json` aggregate.

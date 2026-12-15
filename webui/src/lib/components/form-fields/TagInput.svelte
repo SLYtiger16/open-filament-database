@@ -1,8 +1,8 @@
 <script lang="ts">
 	import Tooltip from './Tooltip.svelte';
-	import { Button } from '$lib/components/ui';
-	import CloseIcon from '$lib/components/icons/CloseIcon.svelte';
-	import { INPUT_CLASSES, LABEL_CLASSES } from '$lib/styles/formStyles';
+	import { Button } from '#lib/components/ui/index.ts';
+	import CloseIcon from '#lib/components/icons/CloseIcon.svelte';
+	import { INPUT_CLASSES, LABEL_CLASSES } from '#lib/styles/formStyles.ts';
 
 	interface Props {
 		tags: string[];
@@ -40,7 +40,7 @@
 			{#if tooltip}<Tooltip text={tooltip} />{/if}
 		</label>
 	{/if}
-	<div class="flex gap-2 mb-2">
+	<div class="mb-2 flex gap-2">
 		<input
 			type="text"
 			bind:value={newTag}
@@ -48,16 +48,22 @@
 			class={INPUT_CLASSES}
 			{placeholder}
 		/>
-		<Button type="button" onclick={handleAdd} variant="secondary">
-			Add
-		</Button>
+		<Button type="button" onclick={handleAdd} variant="secondary">Add</Button>
 	</div>
 	{#if tags.length > 0}
 		<div class="flex flex-wrap gap-2">
 			{#each tags as tag}
-				<span class="inline-flex items-center gap-1 px-2 py-1 bg-primary/10 text-primary rounded text-sm">
+				<span
+					class="inline-flex items-center gap-1 rounded bg-primary/10 px-2 py-1 text-sm text-primary"
+				>
 					{tag}
-					<Button type="button" onclick={() => handleRemove(tag)} variant="ghost" size="icon" class="h-5 w-5 hover:text-destructive">
+					<Button
+						type="button"
+						onclick={() => handleRemove(tag)}
+						variant="ghost"
+						size="icon"
+						class="h-5 w-5 hover:text-destructive"
+					>
 						<CloseIcon />
 					</Button>
 				</span>

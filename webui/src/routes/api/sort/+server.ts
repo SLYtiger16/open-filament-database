@@ -2,8 +2,8 @@ import { json } from '@sveltejs/kit';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { activeJobs, type Job, tryAcquireOperationLock, releaseOperationLock } from '$lib/server/jobManager';
-import { IS_CLOUD } from '$lib/server/cloudProxy';
+import { activeJobs, type Job, tryAcquireOperationLock, releaseOperationLock } from '#lib/server/jobManager.ts';
+import { IS_CLOUD } from '#lib/server/cloudProxy.ts';
 
 export async function POST({ request }) {
 	if (IS_CLOUD) {

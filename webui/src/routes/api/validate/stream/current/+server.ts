@@ -1,4 +1,4 @@
-import { getActiveValidationJob } from '$lib/server/jobManager';
+import { getActiveValidationJob } from '#lib/server/jobManager.ts';
 
 export async function GET() {
 	const job = getActiveValidationJob();

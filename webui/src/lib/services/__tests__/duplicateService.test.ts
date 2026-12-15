@@ -34,8 +34,8 @@ const prepareEntityDataMock = vi.hoisted(() =>
 	})
 );
 
-vi.mock('$lib/services/database', () => ({ db: dbMock }));
-vi.mock('$lib/services/clipboardService', () => ({
+vi.mock('#lib/services/database.ts', () => ({ db: dbMock }));
+vi.mock('#lib/services/clipboardService.ts', () => ({
 	prepareEntityData: prepareEntityDataMock
 }));
 

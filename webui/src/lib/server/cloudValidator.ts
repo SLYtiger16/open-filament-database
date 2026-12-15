@@ -8,9 +8,9 @@ import { API_BASE } from './cloudProxy';
 import { SAFE_SEGMENT, cleanEntityData } from './saveUtils';
 import type { Job } from './jobManager';
 import { validateLogoDimensions } from './imageValidation';
-import { MAX_IMAGE_SIZE_BYTES, ALLOWED_IMAGE_EXTENSIONS } from '$lib/config/imageConfig';
-import { isStorefrontRoot } from '$lib/utils/urlSanitizer';
-import { checkNameWhitespace, checkPlaceholderEntries, findRedundantSizes } from '$lib/utils/dataQuality';
+import { MAX_IMAGE_SIZE_BYTES, ALLOWED_IMAGE_EXTENSIONS } from '#lib/config/imageConfig.ts';
+import { isStorefrontRoot } from '#lib/utils/urlSanitizer.ts';
+import { checkNameWhitespace, checkPlaceholderEntries, findRedundantSizes } from '#lib/utils/dataQuality.ts';
 
 // --- Types ---
 

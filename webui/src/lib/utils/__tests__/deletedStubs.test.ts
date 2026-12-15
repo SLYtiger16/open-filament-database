@@ -10,7 +10,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { withDeletedStubs, getChildChangeProps } from '../deletedStubs';
-import type { EntityChange } from '$lib/types/changes';
+import type { EntityChange } from '#lib/types/changes.ts';
 
 interface FakeItem {
 	id: string;

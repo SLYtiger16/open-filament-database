@@ -26,7 +26,7 @@ const mockChangeStore = {
 	removeChange: vi.fn()
 };
 
-vi.mock('$lib/stores/changes', () => ({
+vi.mock('#lib/stores/changes.ts', () => ({
 	changeStore: {
 		subscribe: (fn: (value: any) => void) => {
 			fn(mockChangeStore);

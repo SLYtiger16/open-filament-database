@@ -1,33 +1,46 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import type { Variant, Store, Filament } from '$lib/types/database';
-	import { Modal, MessageBanner, DeleteEntityModal, Button, EntityActionDropdown, CloudCompareModal } from '$lib/components/ui';
-	import { SubmittedBanner, SustainabilityDisplay } from '$lib/components/entity';
-	import { VariantForm } from '$lib/components/forms';
-	import { BackButton } from '$lib/components/actions';
-	import { DataDisplay } from '$lib/components/layout';
-	import { createMessageHandler } from '$lib/utils/messageHandler.svelte';
-	import { createEntityState } from '$lib/utils/entityState.svelte';
-	import { createDeleteFlow } from '$lib/utils/useDeleteFlow.svelte';
-	import { generateSlug } from '$lib/services/entityService';
-	import { db } from '$lib/services/database';
+	import type { Variant, Store, Filament } from '#lib/types/database.ts';
+	import {
+		Modal,
+		MessageBanner,
+		DeleteEntityModal,
+		Button,
+		EntityActionDropdown,
+		CloudCompareModal
+	} from '#lib/components/ui/index.ts';
+	import { SubmittedBanner, SustainabilityDisplay } from '#lib/components/entity/index.ts';
+	import { VariantForm } from '#lib/components/forms/index.ts';
+	import { BackButton } from '#lib/components/actions/index.ts';
+	import { DataDisplay } from '#lib/components/layout/index.ts';
+	import { createMessageHandler } from '#lib/utils/messageHandler.svelte.ts';
+	import { createEntityState } from '#lib/utils/entityState.svelte.ts';
+	import { createDeleteFlow } from '#lib/utils/useDeleteFlow.svelte.ts';
+	import { generateSlug } from '#lib/services/entityService.ts';
+	import { db } from '#lib/services/database.ts';
 	import { untrack } from 'svelte';
-	import { useChangeTracking } from '$lib/stores/environment';
-	import { changes } from '$lib/stores/changes';
-	import { getTraitLabel } from '$lib/config/traitConfig';
-	import { prepareDuplicateData } from '$lib/services/clipboardService';
-	import { formDrafts } from '$lib/stores/formDrafts';
-	import { collectSiblingFibers, checkFiberConflict, fibersFromTraits } from '$lib/utils/fiberConflict';
-	import { trueTraitKeys } from '$lib/utils/traitSuggestions';
-	import { findSharedPurchaseLinks, containerMaterialOf } from '$lib/utils/dataQuality';
-	import { colorHexList, colorSwatchStyle, formatColorHex } from '$lib/utils/colorHex';
+	import { useChangeTracking } from '#lib/stores/environment.ts';
+	import { changes } from '#lib/stores/changes.ts';
+	import { getTraitLabel } from '#lib/config/traitConfig.ts';
+	import { prepareDuplicateData } from '#lib/services/clipboardService.ts';
+	import { formDrafts } from '#lib/stores/formDrafts.ts';
+	import {
+		collectSiblingFibers,
+		checkFiberConflict,
+		fibersFromTraits
+	} from '#lib/utils/fiberConflict.ts';
+	import { trueTraitKeys } from '#lib/utils/traitSuggestions.ts';
+	import { findSharedPurchaseLinks, containerMaterialOf } from '#lib/utils/dataQuality.ts';
+	import { colorHexList, colorSwatchStyle, formatColorHex } from '#lib/utils/colorHex.ts';
 
-	let brandId: string = $derived($page.params.brand!);
-	let materialType: string = $derived($page.params.material!);
-	let filamentId: string = $derived($page.params.filament!);
-	let variantSlug: string = $derived($page.params.variant!);
-	let variantEditDraftKey = $derived(`edit:variant:${brandId}:${materialType}:${filamentId}:${variantSlug}`);
+	let brandId: string = $derived(page.params.brand!);
+	let materialType: string = $derived(page.params.material!);
+	let filamentId: string = $derived(page.params.filament!);
+	let variantSlug: string = $derived(page.params.variant!);
+	let variantEditDraftKey = $derived(
+		`edit:variant:${brandId}:${materialType}:${filamentId}:${variantSlug}`
+	);
 	let variantCreateDraftKey = $derived(`create:variant:${brandId}:${materialType}:${filamentId}`);
 	let loadGeneration = 0;
 	let variant: Variant | null = $state(null);
@@ -145,7 +158,8 @@
 					const variantPath = `brands/${params.brandId}/materials/${params.materialType}/filaments/${params.filamentId}/variants/${params.variantSlug}`;
 					const change = untrack(() => $changes.get(variantPath));
 					if (untrack(() => $useChangeTracking) && change?.operation === 'delete') {
-						error = 'This variant has been deleted in your local changes. Export your changes to finalize the deletion.';
+						error =
+							'This variant has been deleted in your local changes. Export your changes to finalize the deletion.';
 					} else {
 						error = 'Variant not found';
 					}
@@ -202,7 +216,6 @@
 				id: existingSlug,
 				slug: existingSlug
 			} as Variant;
-
 			const success = await db.saveVariant(
 				brandId,
 				materialType,
@@ -249,9 +262,10 @@
 		try {
 			const newSlug = generateSlug(data.name);
 			const siblingVariants = await db.loadVariants(brandId, materialType, filamentId);
-			const dup = siblingVariants.find((v) =>
-				(v.slug ?? v.id).toLowerCase() === newSlug ||
-				v.name.toLowerCase() === data.name.trim().toLowerCase()
+			const dup = siblingVariants.find(
+				(v) =>
+					(v.slug ?? v.id).toLowerCase() === newSlug ||
+					v.name.toLowerCase() === data.name.trim().toLowerCase()
 			);
 			if (dup) {
 				duplicateVariantError = `Variant "${data.name}" already exists`;
@@ -260,7 +274,10 @@
 			}
 			// A filament can't mix carbon fiber and glass fiber across its variants.
 			await ensureSiblingsLoaded();
-			const fiberConflict = checkFiberConflict(fibersFromTraits(data.traits), collectSiblingFibers(siblingVariants));
+			const fiberConflict = checkFiberConflict(
+				fibersFromTraits(data.traits),
+				collectSiblingFibers(siblingVariants)
+			);
 			if (fiberConflict) {
 				duplicateVariantError = fiberConflict.message;
 				entityState.creating = false;
@@ -296,7 +313,7 @@
 	<title>{variant ? `${variant.name}` : 'Variant Not Found'}</title>
 </svelte:head>
 
-<div class="container mx-auto px-4 py-8 max-w-4xl">
+<div class="container mx-auto max-w-4xl px-4 py-8">
 	<div class="mb-6">
 		<BackButton href="/brands/{brandId}/{materialType}/{filamentId}" label="Filament" />
 	</div>
@@ -304,16 +321,16 @@
 	<DataDisplay {loading} {error} data={variant}>
 		{#snippet children(variantData)}
 			<header class="mb-6">
-				<div class="flex items-center gap-3 mb-2">
+				<div class="mb-2 flex items-center gap-3">
 					<div
-						class="w-12 h-12 rounded-full border-2 border-border"
+						class="h-12 w-12 rounded-full border-2 border-border"
 						style={colorSwatchStyle(variantData.color_hex)}
 						title={formatColorHex(variantData.color_hex)}
 					></div>
 					<div>
 						<h1 class="text-3xl font-bold">{variantData.name}</h1>
 						{#if variantData.discontinued}
-							<span class="px-3 py-1 text-sm bg-destructive/10 text-destructive rounded-full"
+							<span class="rounded-full bg-destructive/10 px-3 py-1 text-sm text-destructive"
 								>Discontinued</span
 							>
 						{/if}
@@ -332,8 +349,8 @@
 				<MessageBanner type={messageHandler.type} message={messageHandler.message} />
 			{/if}
 
-			<div class="bg-card border border-border rounded-lg p-6">
-				<div class="flex justify-between items-center mb-4">
+			<div class="rounded-lg border border-border bg-card p-6">
+				<div class="mb-4 flex items-center justify-between">
 					<h2 class="text-xl font-semibold">Variant Details</h2>
 					<div class="flex gap-2">
 						<Button onclick={entityState.openEdit} variant="primary">Edit</Button>
@@ -342,8 +359,14 @@
 							entityData={variantData}
 							entityPath="brands/{brandId}/materials/{materialType}/filaments/{filamentId}/variants/{variantSlug}"
 							isLocalCreate={entityState.isLocalCreate}
-							onDuplicate={(data) => { formDrafts.clear(variantCreateDraftKey); entityState.openDuplicate(data); }}
-							onPaste={(data) => { formDrafts.clear(variantCreateDraftKey); entityState.openPaste(data); }}
+							onDuplicate={(data) => {
+								formDrafts.clear(variantCreateDraftKey);
+								entityState.openDuplicate(data);
+							}}
+							onPaste={(data) => {
+								formDrafts.clear(variantCreateDraftKey);
+								entityState.openPaste(data);
+							}}
 							onDelete={openDeleteVariant}
 							onViewDiff={entityState.openCloudCompare}
 							parentNames={{ brand: '', material: '', filament: '' }}
@@ -364,10 +387,13 @@
 						<dt class="text-sm font-medium text-muted-foreground">
 							{colorHexList(variantData.color_hex).length > 1 ? 'Colors' : 'Color'}
 						</dt>
-						<dd class="mt-1 flex items-center gap-2 flex-wrap">
+						<dd class="mt-1 flex flex-wrap items-center gap-2">
 							{#each colorHexList(variantData.color_hex) as hex, i (i)}
 								<div class="flex items-center gap-2">
-									<div class="w-8 h-8 rounded border-2 border-border" style="background-color: {hex}"></div>
+									<div
+										class="h-8 w-8 rounded border-2 border-border"
+										style="background-color: {hex}"
+									></div>
 									<span class="font-mono">{hex}</span>
 								</div>
 							{/each}
@@ -388,25 +414,27 @@
 					{#if getActiveTraits(variantData.traits).length > 0}
 						{@const activeTraits = getActiveTraits(variantData.traits)}
 						<div>
-							<dt class="text-sm font-medium text-muted-foreground mb-2">Traits</dt>
+							<dt class="mb-2 text-sm font-medium text-muted-foreground">Traits</dt>
 							<dd class="flex flex-wrap gap-1.5">
 								{#each activeTraits as trait}
-									<span class="px-2 py-1 bg-primary/10 text-primary rounded-full text-sm">
+									<span class="rounded-full bg-primary/10 px-2 py-1 text-sm text-primary">
 										{getTraitLabel(trait)}
 									</span>
 								{/each}
 							</dd>
 						</div>
 					{/if}
-					{#if (variantData as any).color_standards && Object.values((variantData as any).color_standards as Record<string, string>).some(v => v)}
-						{@const colorStandardsEntries = Object.entries((variantData as any).color_standards as Record<string, string>).filter(([, v]) => v)}
+					{#if (variantData as any).color_standards && Object.values((variantData as any).color_standards as Record<string, string>).some((v) => v)}
+						{@const colorStandardsEntries = Object.entries(
+							(variantData as any).color_standards as Record<string, string>
+						).filter(([, v]) => v)}
 						<div>
-							<dt class="text-sm font-medium text-muted-foreground mb-2">Color Standards</dt>
+							<dt class="mb-2 text-sm font-medium text-muted-foreground">Color Standards</dt>
 							<dd class="flex flex-wrap gap-1.5">
 								{#each colorStandardsEntries as [key, value]}
-									<span class="px-2 py-1 bg-muted text-foreground rounded text-sm">
+									<span class="rounded bg-muted px-2 py-1 text-sm text-foreground">
 										<span class="font-medium uppercase">{key}</span>
-										<span class="font-mono ml-1">{value}</span>
+										<span class="ml-1 font-mono">{value}</span>
 									</span>
 								{/each}
 							</dd>
@@ -414,7 +442,7 @@
 					{/if}
 					{#if Object.keys(variantData.sustainability ?? {}).length > 0 || Object.keys(parentFilament?.sustainability ?? {}).length > 0}
 						<div>
-							<dt class="text-sm font-medium text-muted-foreground mb-2">Sustainability</dt>
+							<dt class="mb-2 text-sm font-medium text-muted-foreground">Sustainability</dt>
 							<dd>
 								<SustainabilityDisplay
 									sustainability={variantData.sustainability}
@@ -426,21 +454,25 @@
 				</dl>
 
 				{#if variantData.sizes && variantData.sizes.length > 0}
-					<div class="mt-6 pt-6 border-t border-border">
-						<h3 class="text-lg font-semibold mb-4">Available Sizes ({variantData.sizes.length})</h3>
-						<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+					<div class="mt-6 border-t border-border pt-6">
+						<h3 class="mb-4 text-lg font-semibold">Available Sizes ({variantData.sizes.length})</h3>
+						<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 							{#each variantData.sizes as size, index}
-								<div class="bg-muted/50 rounded-lg p-4">
-									<div class="flex items-center justify-between mb-2">
+								<div class="rounded-lg bg-muted/50 p-4">
+									<div class="mb-2 flex items-center justify-between">
 										<span class="font-medium">{size.filament_weight}g / {size.diameter}mm</span>
 										{#if size.discontinued}
-											<span class="px-2 py-0.5 text-xs bg-destructive/10 text-destructive rounded">Discontinued</span>
+											<span class="rounded bg-destructive/10 px-2 py-0.5 text-xs text-destructive"
+												>Discontinued</span
+											>
 										{/if}
 										{#if containerMaterialOf(size) === 'refill'}
-											<span class="px-2 py-0.5 text-xs bg-primary/10 text-primary rounded">Refill</span>
+											<span class="rounded bg-primary/10 px-2 py-0.5 text-xs text-primary"
+												>Refill</span
+											>
 										{/if}
 									</div>
-									<dl class="text-sm space-y-1 text-muted-foreground">
+									<dl class="space-y-1 text-sm text-muted-foreground">
 										{#if size.empty_spool_weight}
 											<div>Empty spool: {size.empty_spool_weight}g</div>
 										{/if}
@@ -468,16 +500,28 @@
 												]
 													.filter(Boolean)
 													.join(' · ')}
-												<a href={cd.source_url} target="_blank" rel="noopener noreferrer" class="text-primary hover:underline" title={cd.source_quote}>source</a>
+
+												<a
+													href={cd.source_url}
+													target="_blank"
+													rel="noopener noreferrer"
+													class="text-primary hover:underline"
+													title={cd.source_quote}>source</a
+												>
 											</div>
 										{/if}
 										{#if size.purchase_links && size.purchase_links.length > 0}
 											<div class="mt-2">
 												<span class="text-foreground">Purchase links:</span>
-												<ul class="list-disc list-inside mt-1">
+												<ul class="mt-1 list-inside list-disc">
 													{#each size.purchase_links as link}
 														<li>
-															<a href={link.url} target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">
+															<a
+																href={link.url}
+																target="_blank"
+																rel="noopener noreferrer"
+																class="text-primary hover:underline"
+															>
 																{getStoreName(link.store_id)}
 															</a>
 														</li>
@@ -496,10 +540,27 @@
 	</DataDisplay>
 </div>
 
-<Modal show={entityState.showEditModal} title="Edit Variant" onClose={entityState.closeEdit} maxWidth="5xl">
+<Modal
+	show={entityState.showEditModal}
+	title="Edit Variant"
+	onClose={entityState.closeEdit}
+	maxWidth="5xl"
+>
 	{#if variant}
 		<div class="h-[70vh]">
-			<VariantForm {variant} draftKey={variantEditDraftKey} filamentName={filamentId} {materialType} siblingFibers={[...editSiblingFibers]} siblingNames={editSiblingNames} siblingTraits={editSiblingTraits} sharedLinkOwners={editSharedLinkOwners} filamentSustainability={parentFilament?.sustainability} onSubmit={handleSubmit} saving={entityState.saving} />
+			<VariantForm
+				{variant}
+				draftKey={variantEditDraftKey}
+				filamentName={filamentId}
+				{materialType}
+				siblingFibers={[...editSiblingFibers]}
+				siblingNames={editSiblingNames}
+				siblingTraits={editSiblingTraits}
+				sharedLinkOwners={editSharedLinkOwners}
+				filamentSustainability={parentFilament?.sustainability}
+				onSubmit={handleSubmit}
+				saving={entityState.saving}
+			/>
 		</div>
 	{/if}
 </Modal>
@@ -517,25 +578,59 @@
 />
 
 <!-- Duplicate Variant Modal -->
-<Modal show={entityState.showDuplicateModal} title="Duplicate Variant" onClose={entityState.closeDuplicate} maxWidth="5xl">
+<Modal
+	show={entityState.showDuplicateModal}
+	title="Duplicate Variant"
+	onClose={entityState.closeDuplicate}
+	maxWidth="5xl"
+>
 	{#if duplicateVariantError}
 		<MessageBanner type="error" message={duplicateVariantError} />
 	{/if}
 	{#if entityState.duplicateData}
 		<div class="h-[70vh]">
-			<VariantForm variant={entityState.duplicateData} draftKey={variantCreateDraftKey} filamentName={filamentId} {materialType} siblingFibers={[...newVariantSiblingFibers]} siblingNames={newVariantSiblingNames} siblingTraits={newVariantSiblingTraits} sharedLinkOwners={newVariantSharedLinkOwners} filamentSustainability={parentFilament?.sustainability} onSubmit={handleDuplicateVariantSubmit} saving={entityState.creating} />
+			<VariantForm
+				variant={entityState.duplicateData}
+				draftKey={variantCreateDraftKey}
+				filamentName={filamentId}
+				{materialType}
+				siblingFibers={[...newVariantSiblingFibers]}
+				siblingNames={newVariantSiblingNames}
+				siblingTraits={newVariantSiblingTraits}
+				sharedLinkOwners={newVariantSharedLinkOwners}
+				filamentSustainability={parentFilament?.sustainability}
+				onSubmit={handleDuplicateVariantSubmit}
+				saving={entityState.creating}
+			/>
 		</div>
 	{/if}
 </Modal>
 
 <!-- Paste Variant Modal -->
-<Modal show={entityState.showPasteModal} title="Paste Variant" onClose={entityState.closePaste} maxWidth="5xl">
+<Modal
+	show={entityState.showPasteModal}
+	title="Paste Variant"
+	onClose={entityState.closePaste}
+	maxWidth="5xl"
+>
 	{#if duplicateVariantError}
 		<MessageBanner type="error" message={duplicateVariantError} />
 	{/if}
 	{#if entityState.pasteData}
 		<div class="h-[70vh]">
-			<VariantForm variant={entityState.pasteData} draftKey={variantCreateDraftKey} filamentName={filamentId} {materialType} siblingFibers={[...newVariantSiblingFibers]} siblingNames={newVariantSiblingNames} siblingTraits={newVariantSiblingTraits} sharedLinkOwners={newVariantSharedLinkOwners} filamentSustainability={parentFilament?.sustainability} onSubmit={handleDuplicateVariantSubmit} saving={entityState.creating} />
+			<VariantForm
+				variant={entityState.pasteData}
+				draftKey={variantCreateDraftKey}
+				filamentName={filamentId}
+				{materialType}
+				siblingFibers={[...newVariantSiblingFibers]}
+				siblingNames={newVariantSiblingNames}
+				siblingTraits={newVariantSiblingTraits}
+				sharedLinkOwners={newVariantSharedLinkOwners}
+				filamentSustainability={parentFilament?.sustainability}
+				onSubmit={handleDuplicateVariantSubmit}
+				saving={entityState.creating}
+			/>
 		</div>
 	{/if}
 </Modal>

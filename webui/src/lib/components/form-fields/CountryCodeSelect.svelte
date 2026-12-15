@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { COUNTRY_CODES, filterCountryCodes, type CountryCode } from '$lib/data/countryCodes';
+	import { COUNTRY_CODES, filterCountryCodes, type CountryCode } from '#lib/data/countryCodes.ts';
 	import Tooltip from './Tooltip.svelte';
-	import { INPUT_CLASSES, LABEL_CLASSES, REQUIRED_INDICATOR } from '$lib/styles/formStyles';
-	import { COUNTRY_SEARCH_PLACEHOLDER } from '$lib/config/messages';
+	import { INPUT_CLASSES, LABEL_CLASSES, REQUIRED_INDICATOR } from '#lib/styles/formStyles.ts';
+	import { COUNTRY_SEARCH_PLACEHOLDER } from '#lib/config/messages.ts';
 
 	interface Props {
 		value: string;

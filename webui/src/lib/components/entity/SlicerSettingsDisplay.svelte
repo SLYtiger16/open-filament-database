@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SLICER_LABELS } from '$lib/config/slicerConfig';
+	import { SLICER_LABELS } from '#lib/config/slicerConfig.ts';
 
 	let { settings }: { settings: Record<string, any> } = $props();
 </script>

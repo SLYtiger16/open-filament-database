@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import Tooltip from './Tooltip.svelte';
-	import { FixHint } from '$lib/components/ui';
-	import { LABEL_CLASSES, REQUIRED_INDICATOR } from '$lib/styles/formStyles';
-	import { stripTrackingParams, hasTrackingParams } from '$lib/utils/urlSanitizer';
+	import { FixHint } from '#lib/components/ui/index.ts';
+	import { LABEL_CLASSES, REQUIRED_INDICATOR } from '#lib/styles/formStyles.ts';
+	import { stripTrackingParams, hasTrackingParams } from '#lib/utils/urlSanitizer.ts';
 
-	const DEFAULT_PROTOCOL: string = "https://";
+	const DEFAULT_PROTOCOL: string = 'https://';
 
 	interface Props {
 		value: string;
@@ -116,11 +116,15 @@
 			{#if tooltip}<Tooltip text={tooltip} />{/if}
 		</label>
 	{/if}
-	<div class="flex items-center bg-background border border-border rounded-lg focus-within:ring-2 focus-within:ring-ring focus-within:border-ring transition-colors">
+	<div
+		class="flex items-center rounded-lg border border-border bg-background transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring"
+	>
 		<select
 			bind:value={protocol}
 			onchange={handleProtocolChange}
-			class="bg-transparent border-0 {compact ? 'pl-1.5 pr-6 text-xs' : 'pl-3 pr-6 py-2 text-sm'} text-muted-foreground outline-none cursor-pointer"
+			class="border-0 bg-transparent {compact
+				? 'pr-6 pl-1.5 text-xs'
+				: 'py-2 pr-6 pl-3 text-sm'} cursor-pointer text-muted-foreground outline-none"
 			aria-label="URL protocol"
 		>
 			<option value="https://">https://</option>
@@ -132,7 +136,9 @@
 			bind:value={urlBody}
 			oninput={handleInput}
 			onpaste={handlePaste}
-			class="flex-1 {compact ? 'pr-2 py-1 text-xs' : 'pr-3 py-2 text-sm'} bg-transparent border-0 border-l border-border text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+			class="flex-1 {compact
+				? 'py-1 pr-2 text-xs'
+				: 'py-2 pr-3 text-sm'} border-0 border-l border-border bg-transparent text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
 			{required}
 			placeholder={placeholder.replace(/^https?:\/\//i, '')}
 		/>

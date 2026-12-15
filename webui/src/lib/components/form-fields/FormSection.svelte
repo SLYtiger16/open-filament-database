@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Tooltip from './Tooltip.svelte';
-	import { SECTION_DIVIDER, SECTION_TITLE } from '$lib/styles/formStyles';
+	import { SECTION_DIVIDER, SECTION_TITLE } from '#lib/styles/formStyles.ts';
 
 	interface Props {
 		title: string;

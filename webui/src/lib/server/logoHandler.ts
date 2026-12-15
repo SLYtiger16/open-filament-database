@@ -2,7 +2,7 @@ import { writeFile, readFile, mkdir, unlink } from 'fs/promises';
 import { join, basename, extname } from 'path';
 import { existsSync } from 'fs';
 import { validatePathSegment } from './pathValidation';
-import { MAX_IMAGE_SIZE_BYTES } from '$lib/config/imageConfig';
+import { MAX_IMAGE_SIZE_BYTES } from '#lib/config/imageConfig.ts';
 
 export type EntityType = 'brand' | 'store';
 

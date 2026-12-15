@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { activeJobs, getActiveValidationJob } from '$lib/server/jobManager';
-import { IS_CLOUD } from '$lib/server/cloudProxy';
+import { activeJobs, getActiveValidationJob } from '#lib/server/jobManager.ts';
+import { IS_CLOUD } from '#lib/server/cloudProxy.ts';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

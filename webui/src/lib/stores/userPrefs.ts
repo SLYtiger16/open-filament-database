@@ -1,6 +1,6 @@
 import { writable } from 'svelte/store';
-import { browser } from '$app/environment';
-import { STORAGE_KEY_USER_PREFS } from '$lib/config/storageKeys';
+import { browser } from '$app/env';
+import { STORAGE_KEY_USER_PREFS } from '#lib/config/storageKeys.ts';
 
 export interface SubmissionRecord {
 	uuid: string;

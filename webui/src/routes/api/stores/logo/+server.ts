@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { saveLogo, deleteLogo } from '$lib/server/logoHandler';
-import { IS_CLOUD } from '$lib/server/cloudProxy';
+import { saveLogo, deleteLogo } from '#lib/server/logoHandler.ts';
+import { IS_CLOUD } from '#lib/server/cloudProxy.ts';
 import type { RequestHandler } from './$types';
 
 /**

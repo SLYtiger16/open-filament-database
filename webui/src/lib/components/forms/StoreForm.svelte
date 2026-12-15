@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { SchemaForm } from '$lib/components/forms';
-	import { LogoUpload } from '$lib/components/form-fields';
-	import { removeIdFromSchema } from '$lib/utils/schemaUtils';
+	import { SchemaForm } from '#lib/components/forms/index.ts';
+	import { LogoUpload } from '#lib/components/form-fields/index.ts';
+	import { removeIdFromSchema } from '#lib/utils/schemaUtils.ts';
 	import { initializeFormData, buildSubmitData } from './schemaFormUtils';
 	import type { SchemaFormConfig } from './schemaFormTypes';
-	import { LOGO_REQUIRED_ERROR, LOGO_UPDATE_SUCCESS } from '$lib/config/messages';
-	import { FixHint } from '$lib/components/ui';
-	import { checkNameLeadingCase } from '$lib/utils/dataQuality';
-	import { formDrafts } from '$lib/stores/formDrafts';
+	import { LOGO_REQUIRED_ERROR, LOGO_UPDATE_SUCCESS } from '#lib/config/messages.ts';
+	import { FixHint } from '#lib/components/ui/index.ts';
+	import { checkNameLeadingCase } from '#lib/utils/dataQuality.ts';
+	import { formDrafts } from '#lib/stores/formDrafts.ts';
 
 	interface Props {
 		store: any;
@@ -21,7 +21,15 @@
 		draftKey?: string;
 	}
 
-	let { store, schema, onSubmit, onLogoChange, logoChanged = false, saving = false, draftKey }: Props = $props();
+	let {
+		store,
+		schema,
+		onSubmit,
+		onLogoChange,
+		logoChanged = false,
+		saving = false,
+		draftKey
+	}: Props = $props();
 
 	// Config for store form - labels, tooltips, and placeholders come from schema
 	const config: SchemaFormConfig = {
@@ -40,8 +48,8 @@
 
 	// Form data state — restored from draft if one exists for this draftKey
 	let formData = $state<Record<string, any>>(
-		(draftKey && formDrafts.has(draftKey))
-			? formDrafts.get(draftKey) as Record<string, any>
+		draftKey && formDrafts.has(draftKey)
+			? (formDrafts.get(draftKey) as Record<string, any>)
 			: initializeFormData(preparedSchema, store, config.hiddenFields)
 	);
 
@@ -81,7 +89,13 @@
 		}
 
 		logoError = null;
-		const submitData = buildSubmitData(preparedSchema, data, config.hiddenFields, undefined, config.transforms);
+		const submitData = buildSubmitData(
+			preparedSchema,
+			data,
+			config.hiddenFields,
+			undefined,
+			config.transforms
+		);
 		// Filter empty strings from country code arrays
 		if (Array.isArray(submitData.ships_from)) {
 			submitData.ships_from = submitData.ships_from.filter((v: string) => v.trim());
@@ -138,10 +152,10 @@
 			label="Store Logo"
 		/>
 		{#if logoChanged}
-			<p class="text-sm text-green-600 -mt-2 mb-4">{LOGO_UPDATE_SUCCESS}</p>
+			<p class="-mt-2 mb-4 text-sm text-green-600">{LOGO_UPDATE_SUCCESS}</p>
 		{/if}
 		{#if logoError}
-			<p class="text-sm text-destructive -mt-2 mb-4">{logoError}</p>
+			<p class="-mt-2 mb-4 text-sm text-destructive">{logoError}</p>
 		{/if}
 	{/snippet}
 </SchemaForm>

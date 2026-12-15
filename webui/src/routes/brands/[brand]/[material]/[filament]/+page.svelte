@@ -1,7 +1,12 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import type { Filament, Variant, Sustainability, MechanicalProperty } from '$lib/types/database';
+	import type {
+		Filament,
+		Variant,
+		Sustainability,
+		MechanicalProperty
+	} from '#lib/types/database.ts';
 	import {
 		Modal,
 		MessageBanner,
@@ -11,9 +16,9 @@
 		CloudCompareModal,
 		DuplicateOptionsModal,
 		FixHint
-	} from '$lib/components/ui';
-	import { BackButton } from '$lib/components/actions';
-	import { DataDisplay } from '$lib/components/layout';
+	} from '#lib/components/ui/index.ts';
+	import { BackButton } from '#lib/components/actions/index.ts';
+	import { DataDisplay } from '#lib/components/layout/index.ts';
 	import {
 		EntityDetails,
 		EntityCard,
@@ -25,49 +30,49 @@
 		SubmittedBanner,
 		InFlightHint,
 		OrcaDownloadButton
-	} from '$lib/components/entity';
-	import { FilamentForm, VariantForm } from '$lib/components/forms';
-	import { createMessageHandler } from '$lib/utils/messageHandler.svelte';
-	import { createEntityState } from '$lib/utils/entityState.svelte';
-	import { createDeleteFlow } from '$lib/utils/useDeleteFlow.svelte';
+	} from '#lib/components/entity/index.ts';
+	import { FilamentForm, VariantForm } from '#lib/components/forms/index.ts';
+	import { createMessageHandler } from '#lib/utils/messageHandler.svelte.ts';
+	import { createEntityState } from '#lib/utils/entityState.svelte.ts';
+	import { createDeleteFlow } from '#lib/utils/useDeleteFlow.svelte.ts';
 	import {
 		createCopyAction,
 		createDuplicateAction,
 		createPasteHandler
-	} from '$lib/utils/useEntityActions.svelte';
-	import { generateSlug } from '$lib/services/entityService';
-	import { db } from '$lib/services/database';
+	} from '#lib/utils/useEntityActions.svelte.ts';
+	import { generateSlug } from '#lib/services/entityService.ts';
+	import { db } from '#lib/services/database.ts';
 	import { untrack } from 'svelte';
-	import { useChangeTracking } from '$lib/stores/environment';
-	import { changes } from '$lib/stores/changes';
-	import { submittedStore } from '$lib/stores/submitted';
-	import { withDeletedStubs, getChildChangeProps } from '$lib/utils/deletedStubs';
-	import { getClipboard } from '$lib/services/clipboardService';
+	import { useChangeTracking } from '#lib/stores/environment.ts';
+	import { changes } from '#lib/stores/changes.ts';
+	import { submittedStore } from '#lib/stores/submitted.ts';
+	import { withDeletedStubs, getChildChangeProps } from '#lib/utils/deletedStubs.ts';
+	import { getClipboard } from '#lib/services/clipboardService.ts';
 	import {
 		duplicateFilamentChildren,
 		loadFilamentChildren,
 		pasteFilamentChildren
-	} from '$lib/services/duplicateService';
-	import { formDrafts } from '$lib/stores/formDrafts';
+	} from '#lib/services/duplicateService.ts';
+	import { formDrafts } from '#lib/stores/formDrafts.ts';
 	import {
 		collectSiblingFibers,
 		checkFiberConflict,
 		fibersFromTraits
-	} from '$lib/utils/fiberConflict';
-	import { trueTraitKeys } from '$lib/utils/traitSuggestions';
-	import { findSharedPurchaseLinks } from '$lib/utils/dataQuality';
-	import { orcaProfileUrl } from '$lib/utils/orcaLinks';
-	import { fetchEntitySchema } from '$lib/services/schemaService';
-	import { getEnumOptionLabel } from '$lib/components/forms/schemaFormUtils';
+	} from '#lib/utils/fiberConflict.ts';
+	import { trueTraitKeys } from '#lib/utils/traitSuggestions.ts';
+	import { findSharedPurchaseLinks } from '#lib/utils/dataQuality.ts';
+	import { orcaProfileUrl } from '#lib/utils/orcaLinks.ts';
+	import { fetchEntitySchema } from '#lib/services/schemaService.ts';
+	import { getEnumOptionLabel } from '#lib/components/forms/schemaFormUtils.ts';
 
 	let filamentSchema: any = $state(null);
+
 	fetchEntitySchema('filament').then((schema) => (filamentSchema = schema));
 
 	const isSet = (v: unknown) => v !== undefined && v !== null;
-
-	let brandId: string = $derived($page.params.brand!);
-	let materialType: string = $derived($page.params.material!);
-	let filamentId: string = $derived($page.params.filament!);
+	let brandId: string = $derived(page.params.brand!);
+	let materialType: string = $derived(page.params.material!);
+	let filamentId: string = $derived(page.params.filament!);
 	let filamentEditDraftKey = $derived(`edit:filament:${brandId}:${materialType}:${filamentId}`);
 	let variantCreateDraftKey = $derived(`create:variant:${brandId}:${materialType}:${filamentId}`);
 	let filamentCreateDraftKey = $derived(`create:filament:${brandId}:${materialType}`);
@@ -415,8 +420,12 @@
 	<SlicerSettingsDisplay {settings} />
 {/snippet}
 {#snippet orcaDownloadRender()}
-	<OrcaDownloadButton brand={brandId} material={materialType} filament={filamentId}
-		filamentName={filament?.name ?? ''} />
+	<OrcaDownloadButton
+		brand={brandId}
+		material={materialType}
+		filament={filamentId}
+		filamentName={filament?.name ?? ''}
+	/>
 {/snippet}
 
 <svelte:head>
@@ -458,8 +467,18 @@
 					grid={true}
 					fields={[
 						{ key: 'name', label: 'Name', fullWidth: true },
-						{ key: 'density', label: 'Density', format: (v) => `${v} g/cm³` },
-						{ key: 'diameter_tolerance', label: 'Diameter Tolerance', format: (v) => `${v} mm` },
+						{
+							key: 'density',
+							label: 'Density',
+							format: (v) => `${v} g/cm³`
+						},
+
+						{
+							key: 'diameter_tolerance',
+							label: 'Diameter Tolerance',
+							format: (v) => `${v} mm`
+						},
+
 						{
 							key: 'min_print_temperature',
 							label: 'Print Temperature Range',
@@ -517,8 +536,19 @@
 							format: (v) => getEnumOptionLabel(filamentSchema?.properties?.enclosure, v),
 							hide: (v) => !v
 						},
-						{ key: 'shore_hardness_a', label: 'Shore Hardness A', hide: (v) => !v },
-						{ key: 'shore_hardness_d', label: 'Shore Hardness D', hide: (v) => !v },
+
+						{
+							key: 'shore_hardness_a',
+							label: 'Shore Hardness A',
+							hide: (v) => !v
+						},
+
+						{
+							key: 'shore_hardness_d',
+							label: 'Shore Hardness D',
+							hide: (v) => !v
+						},
+
 						{
 							key: 'min_nozzle_diameter',
 							label: 'Min Nozzle Diameter',
@@ -659,7 +689,7 @@
 							changeProps.submittedChangeType === 'delete'
 								? undefined
 								: () => openDeleteVariant(variant)}
-						></EntityCard>
+						/>
 					{/each}
 				</ChildListPanel>
 			</div>

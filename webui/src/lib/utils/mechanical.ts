@@ -12,7 +12,7 @@ import type {
 	MechanicalPropertyName,
 	MechanicalSpecimen,
 	PrintDirection
-} from '$lib/types/database';
+} from '#lib/types/database.ts';
 import { enumLabel, newEntry, pruneEntry, type Entry, type JsonSchema } from './sustainability';
 
 /** Property labels, in the schema's enum order, which is also the table's row order. */

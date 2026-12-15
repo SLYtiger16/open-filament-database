@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import { promises as fs } from 'fs';
-import { SCHEMA_DIR } from '$lib/server/entityConfig';
-import { IS_CLOUD, API_BASE } from '$lib/server/cloudProxy';
+import { SCHEMA_DIR } from '#lib/server/entityConfig.ts';
+import { IS_CLOUD, API_BASE } from '#lib/server/cloudProxy.ts';
 
 /**
  * The shared name → trait rule table (`schemas/trait_rules.json`).

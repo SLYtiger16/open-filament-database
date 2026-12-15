@@ -1,29 +1,36 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import type { Store } from '$lib/types/database';
-	import { db } from '$lib/services/database';
-	import { Modal, MessageBanner, DeleteEntityModal, Button, EntityActionDropdown, CloudCompareModal } from '$lib/components/ui';
-	import { StoreForm } from '$lib/components/forms';
-	import { BackButton } from '$lib/components/actions';
-	import { DataDisplay } from '$lib/components/layout';
-	import { EntityDetails, Logo, SubmittedBanner } from '$lib/components/entity';
-	import { createMessageHandler } from '$lib/utils/messageHandler.svelte';
-	import { createEntityState } from '$lib/utils/entityState.svelte';
-	import { createDeleteFlow } from '$lib/utils/useDeleteFlow.svelte';
-	import { mergeEntityData, generateSlug } from '$lib/services/entityService';
-	import { saveLogoImage } from '$lib/utils/logoManagement';
+	import type { Store } from '#lib/types/database.ts';
+	import { db } from '#lib/services/database.ts';
+	import {
+		Modal,
+		MessageBanner,
+		DeleteEntityModal,
+		Button,
+		EntityActionDropdown,
+		CloudCompareModal
+	} from '#lib/components/ui/index.ts';
+	import { StoreForm } from '#lib/components/forms/index.ts';
+	import { BackButton } from '#lib/components/actions/index.ts';
+	import { DataDisplay } from '#lib/components/layout/index.ts';
+	import { EntityDetails, Logo, SubmittedBanner } from '#lib/components/entity/index.ts';
+	import { createMessageHandler } from '#lib/utils/messageHandler.svelte.ts';
+	import { createEntityState } from '#lib/utils/entityState.svelte.ts';
+	import { createDeleteFlow } from '#lib/utils/useDeleteFlow.svelte.ts';
+	import { mergeEntityData, generateSlug } from '#lib/services/entityService.ts';
+	import { saveLogoImage } from '#lib/utils/logoManagement.ts';
 	import { untrack } from 'svelte';
-	import { useChangeTracking } from '$lib/stores/environment';
-	import { changes } from '$lib/stores/changes';
-	import { fetchEntitySchema } from '$lib/services/schemaService';
-	import { getCountryName } from '$lib/data/countryCodes';
-	import { prepareDuplicateData } from '$lib/services/clipboardService';
-	import { formDrafts } from '$lib/stores/formDrafts';
+	import { useChangeTracking } from '#lib/stores/environment.ts';
+	import { changes } from '#lib/stores/changes.ts';
+	import { fetchEntitySchema } from '#lib/services/schemaService.ts';
+	import { getCountryName } from '#lib/data/countryCodes.ts';
+	import { prepareDuplicateData } from '#lib/services/clipboardService.ts';
+	import { formDrafts } from '#lib/stores/formDrafts.ts';
 
 	const STORE_CREATE_DRAFT_KEY = 'create:store';
 
-	let storeId: string = $derived($page.params.store!);
+	let storeId: string = $derived(page.params.store!);
 	let storeEditDraftKey = $derived(`edit:store:${storeId}`);
 	let loadGeneration = 0;
 	let store: Store | null = $state(null);
@@ -65,7 +72,8 @@
 					const storePath = `stores/${id}`;
 					const change = untrack(() => $changes.get(storePath));
 					if (untrack(() => $useChangeTracking) && change?.operation === 'delete') {
-						error = 'This store has been deleted in your local changes. Export your changes to finalize the deletion.';
+						error =
+							'This store has been deleted in your local changes. Export your changes to finalize the deletion.';
 					} else {
 						error = 'Store not found';
 					}
@@ -105,10 +113,11 @@
 				logoFilename = savedPath;
 			}
 
-			const updatedStore = mergeEntityData(store as unknown as Record<string, unknown>, { ...data, logo: logoFilename }, [
-				'id',
-				'slug'
-			]) as unknown as Store;
+			const updatedStore = mergeEntityData(
+				store as unknown as Record<string, unknown>,
+				{ ...data, logo: logoFilename },
+				['id', 'slug']
+			) as unknown as Store;
 
 			const success = await db.saveStore(updatedStore, originalStore ?? store);
 
@@ -194,7 +203,7 @@
 	<title>{store ? `${store.name}` : 'Store Not Found'}</title>
 </svelte:head>
 
-<div class="container mx-auto px-4 py-8 max-w-4xl">
+<div class="container mx-auto max-w-4xl px-4 py-8">
 	<div class="mb-6">
 		<BackButton href="/stores" label="Stores" />
 	</div>
@@ -204,7 +213,7 @@
 			<header class="mb-6 flex items-center gap-4">
 				<Logo src={storeData.logo} alt={storeData.name} type="store" id={storeData.id} size="lg" />
 				<div>
-					<h1 class="text-3xl font-bold mb-2">{storeData.name}</h1>
+					<h1 class="mb-2 text-3xl font-bold">{storeData.name}</h1>
 					<p class="text-muted-foreground">ID: {storeData.slug || storeData.id}</p>
 				</div>
 			</header>
@@ -234,12 +243,18 @@
 					{
 						key: 'ships_from',
 						label: 'Ships From',
-						format: (v) => (Array.isArray(v) ? v.map((c: string) => getCountryName(c)).join(', ') : getCountryName(v))
+						format: (v) =>
+							Array.isArray(v)
+								? v.map((c: string) => getCountryName(c)).join(', ')
+								: getCountryName(v)
 					},
 					{
 						key: 'ships_to',
 						label: 'Ships To',
-						format: (v) => (Array.isArray(v) ? v.map((c: string) => getCountryName(c)).join(', ') : getCountryName(v))
+						format: (v) =>
+							Array.isArray(v)
+								? v.map((c: string) => getCountryName(c)).join(', ')
+								: getCountryName(v)
 					}
 				]}
 			>
@@ -251,8 +266,14 @@
 							entityData={storeData}
 							entityPath="stores/{storeId}"
 							isLocalCreate={entityState.isLocalCreate}
-							onDuplicate={(data) => { formDrafts.clear(STORE_CREATE_DRAFT_KEY); entityState.openDuplicate(data); }}
-							onPaste={(data) => { formDrafts.clear(STORE_CREATE_DRAFT_KEY); entityState.openPaste(data); }}
+							onDuplicate={(data) => {
+								formDrafts.clear(STORE_CREATE_DRAFT_KEY);
+								entityState.openDuplicate(data);
+							}}
+							onPaste={(data) => {
+								formDrafts.clear(STORE_CREATE_DRAFT_KEY);
+								entityState.openPaste(data);
+							}}
 							onDelete={openDeleteStore}
 							onViewDiff={entityState.openCloudCompare}
 						/>
@@ -263,7 +284,12 @@
 	</DataDisplay>
 </div>
 
-<Modal show={entityState.showEditModal} title="Edit Store" onClose={entityState.closeEdit} maxWidth="3xl">
+<Modal
+	show={entityState.showEditModal}
+	title="Edit Store"
+	onClose={entityState.closeEdit}
+	maxWidth="3xl"
+>
 	{#if store && schema}
 		<StoreForm
 			{store}
@@ -290,7 +316,12 @@
 />
 
 <!-- Duplicate Store Modal -->
-<Modal show={entityState.showDuplicateModal} title="Duplicate Store" onClose={entityState.closeDuplicate} maxWidth="3xl">
+<Modal
+	show={entityState.showDuplicateModal}
+	title="Duplicate Store"
+	onClose={entityState.closeDuplicate}
+	maxWidth="3xl"
+>
 	{#if duplicateStoreError}
 		<MessageBanner type="error" message={duplicateStoreError} />
 	{/if}
@@ -308,7 +339,12 @@
 </Modal>
 
 <!-- Paste Store Modal -->
-<Modal show={entityState.showPasteModal} title="Paste Store" onClose={entityState.closePaste} maxWidth="3xl">
+<Modal
+	show={entityState.showPasteModal}
+	title="Paste Store"
+	onClose={entityState.closePaste}
+	maxWidth="3xl"
+>
 	{#if duplicateStoreError}
 		<MessageBanner type="error" message={duplicateStoreError} />
 	{/if}

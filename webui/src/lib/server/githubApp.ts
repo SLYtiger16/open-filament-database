@@ -4,10 +4,14 @@
  * No external dependencies — uses Node.js built-in crypto for RS256 signing.
  */
 import crypto from 'crypto';
-import { env as privateEnv } from '$env/dynamic/private';
+
+import {
+	GITHUB_APP_ID,
+	GITHUB_APP_PRIVATE_KEY,
+	GITHUB_APP_INSTALLATION_ID
+} from '$app/env/private';
 
 // --- Types ---
-
 interface InstallationToken {
 	token: string;
 	expiresAt: number; // Unix timestamp in ms
@@ -21,9 +25,8 @@ let cachedToken: InstallationToken | null = null;
 
 /** URL-safe base64 encoding (no padding) */
 function base64url(input: string | Buffer): string {
-	const b64 = typeof input === 'string'
-		? Buffer.from(input).toString('base64')
-		: input.toString('base64');
+	const b64 =
+		typeof input === 'string' ? Buffer.from(input).toString('base64') : input.toString('base64');
 	return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
@@ -44,23 +47,20 @@ function parsePrivateKey(raw: string | undefined): string {
  * JWT expires in 10 minutes (GitHub maximum).
  */
 function createAppJwt(): string {
-	const appId = privateEnv.GITHUB_APP_ID;
+	const appId = GITHUB_APP_ID;
 	if (!appId) throw new Error('GITHUB_APP_ID not configured');
 
-	const privateKey = parsePrivateKey(privateEnv.GITHUB_APP_PRIVATE_KEY);
+	const privateKey = parsePrivateKey(GITHUB_APP_PRIVATE_KEY);
 
 	const now = Math.floor(Date.now() / 1000);
 	const header = { alg: 'RS256', typ: 'JWT' };
 	const payload = {
-		iat: now - 60,   // Issued 60s in past (clock skew tolerance)
-		exp: now + 600,  // Expires in 10 minutes
+		iat: now - 60, // Issued 60s in past (clock skew tolerance)
+		exp: now + 600, // Expires in 10 minutes
 		iss: appId
 	};
 
-	const segments = [
-		base64url(JSON.stringify(header)),
-		base64url(JSON.stringify(payload))
-	];
+	const segments = [base64url(JSON.stringify(header)), base64url(JSON.stringify(payload))];
 	const signingInput = segments.join('.');
 
 	const signature = crypto.sign('RSA-SHA256', Buffer.from(signingInput), privateKey);
@@ -84,7 +84,7 @@ export async function getInstallationToken(): Promise<string> {
 	}
 
 	const jwt = createAppJwt();
-	const installationId = privateEnv.GITHUB_APP_INSTALLATION_ID;
+	const installationId = GITHUB_APP_INSTALLATION_ID;
 	if (!installationId) throw new Error('GITHUB_APP_INSTALLATION_ID not configured');
 
 	const response = await fetch(
@@ -105,7 +105,7 @@ export async function getInstallationToken(): Promise<string> {
 		);
 	}
 
-	const data = await response.json() as { token: string; expires_at: string };
+	const data = (await response.json()) as { token: string; expires_at: string };
 	cachedToken = {
 		token: data.token,
 		expiresAt: new Date(data.expires_at).getTime()

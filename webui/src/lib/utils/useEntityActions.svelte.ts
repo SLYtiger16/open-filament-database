@@ -12,7 +12,7 @@ import {
 	prepareDuplicateData,
 	prepareEntityData,
 	type ClipboardEntityType
-} from '$lib/services/clipboardService';
+} from '#lib/services/clipboardService.ts';
 
 // ============================================
 // Copy action (with optional children support)

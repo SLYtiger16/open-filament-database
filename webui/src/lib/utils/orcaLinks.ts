@@ -15,13 +15,13 @@
  * PVDF and friends), so offering those a link would be offering a 404 — see
  * orcaMaterials.generated.ts for the mirrored rules.
  */
-import { env } from '$env/dynamic/public';
+import { PUBLIC_API_BASE_URL } from '$app/env/public';
 import { ORCA_BASE_MATERIALS, ORCA_NAME_ONLY_RULES } from './orcaMaterials.generated';
 
 const BASE_MATERIALS = new Set(ORCA_BASE_MATERIALS);
 
 function apiBase(): string | null {
-	const base = env.PUBLIC_API_BASE_URL;
+	const base = PUBLIC_API_BASE_URL;
 	if (!base) return null;
 	return base.endsWith('/') ? base.slice(0, -1) : base;
 }
@@ -59,6 +59,7 @@ export function orcaBrandCanExport(materials: readonly string[]): boolean {
 	return materials.some((material) => {
 		if (!material) return false;
 		const type = material.toUpperCase();
+
 		return (
 			BASE_MATERIALS.has(type) || ORCA_NAME_ONLY_RULES.some((rule) => rule.materials.includes(type))
 		);
@@ -85,6 +86,7 @@ export function orcaProfileUrl(
 	const base = orcaBaseUrl();
 	if (!base || !brand || !material || !filament) return null;
 	if (!orcaCanExport(material, filamentName)) return null;
+
 	return (
 		`${base}/brands/${encodeURIComponent(brand)}` +
 		`/materials/${encodeURIComponent(material.toUpperCase())}` +

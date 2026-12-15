@@ -5,7 +5,7 @@ import { createFormIdBuilder } from '@sjsf/form/id-builders/modern';
 import { createFormValidator } from '@sjsf/ajv8-validator';
 
 // Custom theme with foundational components (form, submitButton) + base fields/templates
-import { theme } from '$lib/sjsf-theme';
+import { theme } from '#lib/sjsf-theme/index.ts';
 
 export const formDefaults = {
 	theme,

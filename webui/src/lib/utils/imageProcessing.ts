@@ -18,7 +18,7 @@ export interface ProcessedImage {
 	height: number;
 }
 
-import { LOGO_MIN_SIZE as MIN_SIZE, LOGO_MAX_SIZE as MAX_SIZE } from '$lib/config/imageConfig';
+import { LOGO_MIN_SIZE as MIN_SIZE, LOGO_MAX_SIZE as MAX_SIZE } from '#lib/config/imageConfig.ts';
 
 /**
  * Validate an image file

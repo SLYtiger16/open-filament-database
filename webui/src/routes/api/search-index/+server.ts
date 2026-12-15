@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import { promises as fs } from 'fs';
 import path from 'path';
-import { DATA_DIR, STORES_DIR } from '$lib/server/entityConfig';
-import { IS_CLOUD, API_BASE } from '$lib/server/cloudProxy';
-import { buildSearchRecordsFromAll } from '$lib/server/searchRecordsFromAll';
-import type { SearchRecord, SearchIndexFile } from '$lib/types/search';
+import { DATA_DIR, STORES_DIR } from '#lib/server/entityConfig.ts';
+import { IS_CLOUD, API_BASE } from '#lib/server/cloudProxy.ts';
+import { buildSearchRecordsFromAll } from '#lib/server/searchRecordsFromAll.ts';
+import type { SearchRecord, SearchIndexFile } from '#lib/types/search.ts';
 
 /**
  * Local producer for the global search index.

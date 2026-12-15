@@ -12,9 +12,9 @@
 		ColorHexField,
 		FormFieldRow,
 		TwoColumnLayout
-	} from '$lib/components/form-fields';
-	import { Button } from '$lib/components/ui';
-	import { COUNTRY_SEARCH_PLACEHOLDER } from '$lib/config/messages';
+	} from '#lib/components/form-fields/index.ts';
+	import { Button } from '#lib/components/ui/index.ts';
+	import { COUNTRY_SEARCH_PLACEHOLDER } from '#lib/config/messages.ts';
 	import type { SchemaFormConfig, ProcessedField, RenderItem } from './schemaFormTypes';
 	import {
 		processFields,

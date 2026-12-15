@@ -3,8 +3,10 @@
  * Creates PRs via a GitHub App installation token on behalf of anonymous users.
  * Pushes directly to the upstream repo (no forking needed).
  */
-import { env as privateEnv } from '$env/dynamic/private';
-import { env as publicEnv } from '$env/dynamic/public';
+import { ANON_BOT_ENABLED, GITHUB_UPSTREAM_OWNER, GITHUB_UPSTREAM_REPO } from '$app/env/private';
+
+import { PUBLIC_WRAPPER_NAME } from '$app/env/public';
+
 import {
 	getLatestCommitSha,
 	getCommitTreeSha,
@@ -15,11 +17,11 @@ import {
 	createPullRequest,
 	updatePullRequest,
 	getPullRequest
-} from '$lib/server/github';
-import { getInstallationToken } from '$lib/server/githubApp';
-import { buildTreeItems, buildChangesSummary, explainEmptyTree } from '$lib/server/prBuilder';
-import { generateChangeTitle } from '$lib/utils/changeTitleGenerator';
-import type { EntityChange } from '$lib/types/changes';
+} from '#lib/server/github.ts';
+import { getInstallationToken } from '#lib/server/githubApp.ts';
+import { buildTreeItems, buildChangesSummary, explainEmptyTree } from '#lib/server/prBuilder.ts';
+import { generateChangeTitle } from '#lib/utils/changeTitleGenerator.ts';
+import type { EntityChange } from '#lib/types/changes.ts';
 
 // --- Types ---
 
@@ -46,7 +48,7 @@ export interface AnonSubmissionResult {
 // --- Configuration ---
 
 export function isAnonBotEnabled(): boolean {
-	return privateEnv.ANON_BOT_ENABLED === 'true';
+	return ANON_BOT_ENABLED === 'true';
 }
 
 // --- UUID tracking in PR body ---
@@ -58,7 +60,9 @@ export function buildUuidComment(uuid: string): string {
 
 /** Extract UUID from PR body HTML comment */
 export function extractUuidFromBody(body: string): string | null {
-	const match = body?.match(/<!-- ofd-submission-uuid: ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}) -->/);
+	const match = body?.match(
+		/<!-- ofd-submission-uuid: ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}) -->/
+	);
 	return match?.[1] ?? null;
 }
 
@@ -75,7 +79,7 @@ export function anonBranchName(uuid: string): string {
  * and close events to the right submission.
  */
 function buildPrBody(uuid: string, description: string | undefined, changes: any[]): string {
-	const via = publicEnv.PUBLIC_WRAPPER_NAME || 'the OFD web editor';
+	const via = PUBLIC_WRAPPER_NAME || 'the OFD web editor';
 
 	return [
 		buildUuidComment(uuid),
@@ -120,8 +124,8 @@ export async function amendAnonPR(
 	amendment: AnonAmendment
 ): Promise<AnonSubmissionResult & { retryAsNew?: boolean }> {
 	const token = await getInstallationToken();
-	const upstreamOwner = privateEnv.GITHUB_UPSTREAM_OWNER!;
-	const upstreamRepo = privateEnv.GITHUB_UPSTREAM_REPO!;
+	const upstreamOwner = GITHUB_UPSTREAM_OWNER!;
+	const upstreamRepo = GITHUB_UPSTREAM_REPO!;
 	const branchName = anonBranchName(amendment.uuid);
 
 	// 1. The PR must still be open. Re-checked here rather than trusting the caller's cache,
@@ -153,10 +157,19 @@ export async function amendAnonPR(
 	}
 
 	// 3. Build the new batch against the branch's own tree.
-	const { treeItems, skippedPaths = [], noopDeletes = [] } = await buildTreeItems(
-		token, upstreamOwner, upstreamRepo, baseTreeSha,
-		upstreamOwner, upstreamRepo,
-		amendment.changes, amendment.images
+	const {
+		treeItems,
+		skippedPaths = [],
+		noopDeletes = []
+	} = await buildTreeItems(
+		token,
+		upstreamOwner,
+		upstreamRepo,
+		baseTreeSha,
+		upstreamOwner,
+		upstreamRepo,
+		amendment.changes,
+		amendment.images
 	);
 
 	if (treeItems.length === 0) {
@@ -169,10 +182,14 @@ export async function amendAnonPR(
 
 	// 4. Commit onto the branch head.
 	const treeSha = await createTree(token, upstreamOwner, upstreamRepo, baseTreeSha, treeItems);
-	const commitMessage =
-		amendment.title || defaultTitle(amendment.changes);
+	const commitMessage = amendment.title || defaultTitle(amendment.changes);
 	const commitSha = await createCommit(
-		token, upstreamOwner, upstreamRepo, commitMessage, treeSha, headSha
+		token,
+		upstreamOwner,
+		upstreamRepo,
+		commitMessage,
+		treeSha,
+		headSha
 	);
 	await updateRef(token, upstreamOwner, upstreamRepo, branchName, commitSha);
 
@@ -191,7 +208,8 @@ export async function amendAnonPR(
 		prNumber: updated.number,
 		amended: true,
 		skippedPaths: skippedPaths.length > 0 ? skippedPaths : undefined,
-		noopDeletes: noopDeletes.length > 0 ? noopDeletes.map((d) => d.description || d.path) : undefined
+		noopDeletes:
+			noopDeletes.length > 0 ? noopDeletes.map((d) => d.description || d.path) : undefined
 	};
 }
 
@@ -199,8 +217,8 @@ export async function amendAnonPR(
 
 export async function createAnonPR(submission: AnonSubmission): Promise<AnonSubmissionResult> {
 	const token = await getInstallationToken();
-	const upstreamOwner = privateEnv.GITHUB_UPSTREAM_OWNER!;
-	const upstreamRepo = privateEnv.GITHUB_UPSTREAM_REPO!;
+	const upstreamOwner = GITHUB_UPSTREAM_OWNER!;
+	const upstreamRepo = GITHUB_UPSTREAM_REPO!;
 
 	// 1. Get latest commit from upstream
 	const latestSha = await getLatestCommitSha(token, upstreamOwner, upstreamRepo, 'main');
@@ -219,25 +237,49 @@ export async function createAnonPR(submission: AnonSubmission): Promise<AnonSubm
 		}
 	}
 	if (!branchCreated) {
-		return { success: false, uuid: submission.uuid, error: 'Could not create branch. Please try again.' };
+		return {
+			success: false,
+			uuid: submission.uuid,
+			error: 'Could not create branch. Please try again.'
+		};
 	}
 
 	// 3. Build tree items directly on upstream
-	const { treeItems, skippedPaths = [], noopDeletes = [] } = await buildTreeItems(
-		token, upstreamOwner, upstreamRepo, baseTreeSha,
-		upstreamOwner, upstreamRepo,
-		submission.changes, submission.images
+	const {
+		treeItems,
+		skippedPaths = [],
+		noopDeletes = []
+	} = await buildTreeItems(
+		token,
+		upstreamOwner,
+		upstreamRepo,
+		baseTreeSha,
+		upstreamOwner,
+		upstreamRepo,
+		submission.changes,
+		submission.images
 	);
 
 	if (treeItems.length === 0) {
-		return { success: false, uuid: submission.uuid, error: explainEmptyTree(skippedPaths, noopDeletes) };
+		return {
+			success: false,
+			uuid: submission.uuid,
+			error: explainEmptyTree(skippedPaths, noopDeletes)
+		};
 	}
 
 	// 4. Create tree, commit
 	const treeSha = await createTree(token, upstreamOwner, upstreamRepo, baseTreeSha, treeItems);
 
 	const prTitle = submission.title || defaultTitle(submission.changes);
-	const commitSha = await createCommit(token, upstreamOwner, upstreamRepo, prTitle, treeSha, latestSha);
+	const commitSha = await createCommit(
+		token,
+		upstreamOwner,
+		upstreamRepo,
+		prTitle,
+		treeSha,
+		latestSha
+	);
 
 	// 5. Update branch ref
 	await updateRef(token, upstreamOwner, upstreamRepo, branchName, commitSha);
@@ -262,6 +304,7 @@ export async function createAnonPR(submission: AnonSubmission): Promise<AnonSubm
 		prUrl: pr.html_url,
 		prNumber: pr.number,
 		skippedPaths: skippedPaths.length > 0 ? skippedPaths : undefined,
-		noopDeletes: noopDeletes.length > 0 ? noopDeletes.map((d) => d.description || d.path) : undefined
+		noopDeletes:
+			noopDeletes.length > 0 ? noopDeletes.map((d) => d.description || d.path) : undefined
 	};
 }

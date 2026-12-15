@@ -5,8 +5,8 @@
  * Replaces scattered string concatenation across database.ts and other files.
  */
 
-import type { EntityPath } from '$lib/types/changeTree';
-import type { EntityIdentifier, EntityType } from '$lib/types/changes';
+import type { EntityPath } from '#lib/types/changeTree.ts';
+import type { EntityIdentifier, EntityType } from '#lib/types/changes.ts';
 
 /**
  * Build a canonical path string from typed path segments.

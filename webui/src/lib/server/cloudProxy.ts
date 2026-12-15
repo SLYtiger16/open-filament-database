@@ -1,13 +1,13 @@
 import { json } from '@sveltejs/kit';
-import { env } from '$env/dynamic/public';
+import { PUBLIC_APP_MODE, PUBLIC_API_BASE_URL } from '$app/env/public';
 
-export const IS_CLOUD = env.PUBLIC_APP_MODE === 'cloud';
-export const IS_LOCAL = env.PUBLIC_APP_MODE !== 'cloud';
+export const IS_CLOUD = PUBLIC_APP_MODE === 'cloud';
+export const IS_LOCAL = PUBLIC_APP_MODE !== 'cloud';
 
-export const API_BASE = env.PUBLIC_API_BASE_URL
-	? env.PUBLIC_API_BASE_URL.endsWith('/')
-		? env.PUBLIC_API_BASE_URL.slice(0, -1)
-		: env.PUBLIC_API_BASE_URL
+export const API_BASE = PUBLIC_API_BASE_URL
+	? PUBLIC_API_BASE_URL.endsWith('/')
+		? PUBLIC_API_BASE_URL.slice(0, -1)
+		: PUBLIC_API_BASE_URL
 	: 'https://api.openfilamentdatabase.org';
 
 /** Return a path segment as-is (slugs already use underscores). */
@@ -171,7 +171,8 @@ function normalizeCloudVariant(variant: any, storeMap: Map<string, string>): any
 					return linkRest;
 				});
 			}
-			if (migratedRefill && rest.container_material === undefined) rest.container_material = 'refill';
+			if (migratedRefill && rest.container_material === undefined)
+				rest.container_material = 'refill';
 			if (rest.discontinued === undefined) rest.discontinued = false;
 			return rest;
 		});
@@ -199,10 +200,12 @@ async function transformCloudResponse(data: any, localPath: string): Promise<any
 	// Brands index: { brands: [...] } -> [...]
 	if (localPath === '/api/brands') {
 		if (data && typeof data === 'object' && 'brands' in data) {
-			return data.brands.map((brand: any) => normalizeEntityId({
-				...brand,
-				logo: brand.logo_slug || brand.logo
-			}));
+			return data.brands.map((brand: any) =>
+				normalizeEntityId({
+					...brand,
+					logo: brand.logo_slug || brand.logo
+				})
+			);
 		}
 	}
 
@@ -213,9 +216,7 @@ async function transformCloudResponse(data: any, localPath: string): Promise<any
 	}
 
 	// Filaments list: extract filaments array from material response
-	const filamentsMatch = localPath.match(
-		/^\/api\/brands\/([^/]+)\/materials\/([^/]+)\/filaments$/
-	);
+	const filamentsMatch = localPath.match(/^\/api\/brands\/([^/]+)\/materials\/([^/]+)\/filaments$/);
 	if (filamentsMatch && data && typeof data === 'object' && 'filaments' in data) {
 		return data.filaments.map(normalizeEntityId);
 	}
@@ -259,10 +260,7 @@ export async function proxyGetToCloud(localPath: string): Promise<Response> {
 	try {
 		const response = await fetch(cloudUrl);
 		if (!response.ok) {
-			return json(
-				{ error: `Cloud API returned ${response.status}` },
-				{ status: response.status }
-			);
+			return json({ error: `Cloud API returned ${response.status}` }, { status: response.status });
 		}
 
 		const data = await response.json();

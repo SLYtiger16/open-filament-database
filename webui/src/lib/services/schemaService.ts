@@ -4,7 +4,7 @@
  */
 
 import { get } from 'svelte/store';
-import { apiBaseUrl } from '$lib/stores/environment';
+import { apiBaseUrl } from '#lib/stores/environment.ts';
 
 // Cache for fetched schemas
 const schemaCache = new Map<string, any>();

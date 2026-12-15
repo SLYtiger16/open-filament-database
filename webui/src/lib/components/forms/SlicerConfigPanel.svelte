@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { BasicForm } from '@sjsf/form';
-	import { ToggleField } from '$lib/components/form-fields';
+	import { ToggleField } from '#lib/components/form-fields/index.ts';
 	import {
 		SLICER_KEYS,
 		SLICER_LABELS,
 		SLICER_DESCRIPTIONS,
 		type SlicerKey
-	} from '$lib/config/slicerConfig';
-	import { CARD_CLASSES, CARD_HEADER_CLASSES, DOT_INDICATOR } from '$lib/styles/formStyles';
+	} from '#lib/config/slicerConfig.ts';
+	import { CARD_CLASSES, CARD_HEADER_CLASSES, DOT_INDICATOR } from '#lib/styles/formStyles.ts';
 	import type { Snippet } from 'svelte';
 
 	interface Props {
@@ -40,7 +40,7 @@
 {#snippet defaultEmptyIcon()}
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
-		class="h-12 w-12 text-muted-foreground mb-3"
+		class="mb-3 h-12 w-12 text-muted-foreground"
 		fill="none"
 		viewBox="0 0 24 24"
 		stroke="currentColor"
@@ -80,8 +80,8 @@
 		<!-- Spacer when showing both -->
 		<div class="mt-4"></div>
 	{/if}
-	<h3 class="text-sm font-medium text-foreground mb-3 shrink-0">Slicer Configuration</h3>
-	<div class="flex-1 overflow-y-auto space-y-4 pr-1 min-h-0">
+	<h3 class="mb-3 shrink-0 text-sm font-medium text-foreground">Slicer Configuration</h3>
+	<div class="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
 		{#if hasAnyEnabled}
 			{#each SLICER_KEYS as key}
 				{#if slicerEnabled[key]}
@@ -101,7 +101,7 @@
 				{/if}
 			{/each}
 		{:else}
-			<div class="flex flex-col items-center justify-center h-full text-center p-4">
+			<div class="flex h-full flex-col items-center justify-center p-4 text-center">
 				{#if emptyIcon}
 					{@render emptyIcon()}
 				{:else}

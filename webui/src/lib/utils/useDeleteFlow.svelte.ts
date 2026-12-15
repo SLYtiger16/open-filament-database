@@ -12,14 +12,14 @@
  */
 
 import { goto } from '$app/navigation';
-import { isLocallyCreated } from '$lib/services/entityService';
-import { entityOps, opsForPath } from '$lib/services/entityRegistry';
+import { isLocallyCreated } from '#lib/services/entityService.ts';
+import { entityOps, opsForPath } from '#lib/services/entityRegistry.ts';
 import {
 	redirectAndDelete,
 	type RedirectSource,
 	type RedirectTarget
-} from '$lib/services/redirectService';
-import type { createMessageHandler } from '$lib/utils/messageHandler.svelte';
+} from '#lib/services/redirectService.ts';
+import type { createMessageHandler } from '#lib/utils/messageHandler.svelte.ts';
 
 export interface DeleteRequest extends RedirectSource {
 	/** Overrides the registry's default cascade sentence. */

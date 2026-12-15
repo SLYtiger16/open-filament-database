@@ -11,8 +11,8 @@ import type {
 	TreeChangeSet,
 	EntityPath,
 	SerializedTreeChangeSet
-} from '$lib/types/changeTree';
-import type { EntityChange, ImageReference } from '$lib/types/changes';
+} from '#lib/types/changeTree.ts';
+import type { EntityChange, ImageReference } from '#lib/types/changes.ts';
 import { buildPath, parsePath, getTreeSegments } from './changePaths';
 
 // ============ Tree Navigation ============

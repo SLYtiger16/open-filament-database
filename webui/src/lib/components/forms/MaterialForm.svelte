@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { SchemaForm, SlicerConfigPanel } from '$lib/components/forms';
-	import { FormSection } from '$lib/components/form-fields';
+	import { SchemaForm, SlicerConfigPanel } from '#lib/components/forms/index.ts';
+	import { FormSection } from '#lib/components/form-fields/index.ts';
 	import {
 		SLICER_KEYS,
 		initializeSlicerForm,
@@ -9,11 +9,11 @@
 		initializeSlicerEnabled,
 		initializeSlicerForms,
 		type SlicerKey
-	} from '$lib/config/slicerConfig';
-	import { removeIdFromSchema } from '$lib/utils/schemaUtils';
+	} from '#lib/config/slicerConfig.ts';
+	import { removeIdFromSchema } from '#lib/utils/schemaUtils.ts';
 	import { initializeFormData, buildSubmitData } from './schemaFormUtils';
 	import type { SchemaFormConfig } from './schemaFormTypes';
-	import { formDrafts } from '$lib/stores/formDrafts';
+	import { formDrafts } from '#lib/stores/formDrafts.ts';
 
 	interface Props {
 		entity?: any;
@@ -25,14 +25,7 @@
 		draftKey?: string;
 	}
 
-	let {
-		entity = null,
-		schema,
-		config = {},
-		onSubmit,
-		saving = false,
-		draftKey
-	}: Props = $props();
+	let { entity = null, schema, config = {}, onSubmit, saving = false, draftKey }: Props = $props();
 
 	type MaterialDraft = {
 		formData: Record<string, any>;
@@ -47,7 +40,7 @@
 		hiddenFields: ['uuid', 'moved_from', 'default_slicer_settings'],
 		fieldHelp: {
 			material_class:
-				'FFF (Fused Filament Fabrication) for standard filament printing, SLA (Stereolithography) for resin-based printing. Leave as FFF if you\'re unsure.'
+				"FFF (Fused Filament Fabrication) for standard filament printing, SLA (Stereolithography) for resin-based printing. Leave as FFF if you're unsure."
 		}
 	};
 	let mergedConfig = $derived({ ...defaultConfig, ...config });
@@ -61,7 +54,8 @@
 
 	// Form data state - initialized synchronously from schema
 	let formData = $state<Record<string, any>>(
-		initialDraft?.formData ?? initializeFormData(removeIdFromSchema(schema), entity, defaultConfig.hiddenFields)
+		initialDraft?.formData ??
+			initializeFormData(removeIdFromSchema(schema), entity, defaultConfig.hiddenFields)
 	);
 
 	// Slicer toggle state - initialized synchronously
@@ -121,7 +115,13 @@
 	// Handle form submission
 	function handleSubmit(data: any) {
 		// Build submit data using generic utility
-		const submitData = buildSubmitData(preparedSchema, data, mergedConfig.hiddenFields, undefined, mergedConfig.transforms);
+		const submitData = buildSubmitData(
+			preparedSchema,
+			data,
+			mergedConfig.hiddenFields,
+			undefined,
+			mergedConfig.transforms
+		);
 
 		// Handle slicer settings separately (complex nested object)
 		const default_slicer_settings = buildSlicerSettings(slicerEnabled, slicerForms);

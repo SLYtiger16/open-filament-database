@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const storeImageMock = vi.hoisted(() => vi.fn());
 
-vi.mock('$lib/stores/changes', () => ({
+vi.mock('#lib/stores/changes.ts', () => ({
 	changeStore: { storeImage: storeImageMock }
 }));
 

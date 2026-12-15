@@ -1,5 +1,5 @@
-import { createGetHandler, createPutHandler, createDeleteHandler } from '$lib/server/entityCrud';
-import { ENTITY_CONFIGS } from '$lib/server/entityConfig';
+import { createGetHandler, createPutHandler, createDeleteHandler } from '#lib/server/entityCrud.ts';
+import { ENTITY_CONFIGS } from '#lib/server/entityConfig.ts';
 
 const config = ENTITY_CONFIGS.store;
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import type { Store, Brand } from '$lib/types/database';
-	import { db } from '$lib/services/database';
+	import type { Store, Brand } from '#lib/types/database.ts';
+	import { db } from '#lib/services/database.ts';
 
 	let stores: Store[] = $state([]);
 	let brands: Brand[] = $state([]);

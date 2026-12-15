@@ -16,7 +16,7 @@
  * shared `schemas/trait_rules.json` table (via `/api/trait-rules`) and is wired into `VariantForm`.
  */
 
-import type { ContainerMaterial, Sustainability } from '$lib/types/database';
+import type { ContainerMaterial, Sustainability } from '#lib/types/database.ts';
 
 /** Words that legitimately stay lowercase inside a title-cased display name. */
 const MINOR_WORDS = new Set([

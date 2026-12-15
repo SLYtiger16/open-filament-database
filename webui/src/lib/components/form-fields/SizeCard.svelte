@@ -1,17 +1,21 @@
 <script lang="ts">
-	import type { Store, ContainerDetails, ContainerMaterial } from '$lib/types/database';
-	import { TrashIcon } from '$lib/components/icons';
-	import { FormFieldRow, PurchaseLinksSection, CheckboxField } from '$lib/components/form-fields';
+	import type { Store, ContainerDetails, ContainerMaterial } from '#lib/types/database.ts';
+	import { TrashIcon } from '#lib/components/icons/index.ts';
+	import {
+		FormFieldRow,
+		PurchaseLinksSection,
+		CheckboxField
+	} from '#lib/components/form-fields/index.ts';
 	import SourcedEntryFields from './SourcedEntryFields.svelte';
-	import { newEntry, VALUE_FIELDS } from '$lib/utils/sustainability';
-	import { Button } from '$lib/components/ui';
+	import { newEntry, VALUE_FIELDS } from '#lib/utils/sustainability.ts';
+	import { Button } from '#lib/components/ui/index.ts';
 	import {
 		CARD_CLASSES,
 		CARD_HEADER_CLASSES,
 		DOT_INDICATOR,
 		INPUT_COMPACT_CLASSES,
 		LABEL_COMPACT_CLASSES
-	} from '$lib/styles/formStyles';
+	} from '#lib/styles/formStyles.ts';
 
 	interface PurchaseLinkWithId {
 		id: number;
@@ -68,7 +72,7 @@
 </script>
 
 <div class={CARD_CLASSES}>
-	<div class="flex justify-between items-center mb-3">
+	<div class="mb-3 flex items-center justify-between">
 		<h4 class={CARD_HEADER_CLASSES}>
 			<span class={DOT_INDICATOR}></span>
 			Size {index + 1}
@@ -164,7 +168,9 @@
 	<!-- Container material (optional) -->
 	<FormFieldRow gap="sm">
 		<div>
-			<label for="size-{id}-container-material" class={LABEL_COMPACT_CLASSES}>Container Material</label>
+			<label for="size-{id}-container-material" class={LABEL_COMPACT_CLASSES}
+				>Container Material</label
+			>
 			<select
 				id="size-{id}-container-material"
 				bind:value={value.container_material}
@@ -182,8 +188,8 @@
 	<!-- Sourced container details (optional) -->
 	{#if containerDetailsSchema}
 		{#if value.container_details}
-			<div class="rounded-md border border-dashed p-3 mb-3">
-				<div class="flex justify-between items-center mb-2">
+			<div class="mb-3 rounded-md border border-dashed p-3">
+				<div class="mb-2 flex items-center justify-between">
 					<span class={LABEL_COMPACT_CLASSES}>Container details (sourced)</span>
 					<Button
 						type="button"
@@ -210,8 +216,12 @@
 	{/if}
 
 	<!-- Checkbox: Discontinued -->
-	<div class="flex gap-4 mb-3 mt-2">
-		<CheckboxField bind:checked={value.discontinued as boolean} id="size-{id}-discontinued" label="Discontinued" />
+	<div class="mt-2 mb-3 flex gap-4">
+		<CheckboxField
+			bind:checked={value.discontinued as boolean}
+			id="size-{id}-discontinued"
+			label="Discontinued"
+		/>
 	</div>
 
 	<!-- Purchase Links Section -->
