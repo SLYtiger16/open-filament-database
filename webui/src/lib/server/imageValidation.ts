@@ -22,8 +22,8 @@ interface ImageDimensions {
 
 // --- Constants (re-exported from shared config) ---
 
-export { LOGO_MIN_SIZE, LOGO_MAX_SIZE } from '$lib/config/imageConfig';
-import { LOGO_MIN_SIZE, LOGO_MAX_SIZE } from '$lib/config/imageConfig';
+export { LOGO_MIN_SIZE, LOGO_MAX_SIZE } from '#lib/config/imageConfig.ts';
+import { LOGO_MIN_SIZE, LOGO_MAX_SIZE } from '#lib/config/imageConfig.ts';
 
 // --- PNG parsing ---
 

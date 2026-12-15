@@ -6,14 +6,14 @@
 	 * easy to compare against the wrong thing. Each value links to its source, with the
 	 * quote as its tooltip; the quotes and test details are listed below the table.
 	 */
-	import type { MechanicalProperty, PrintDirection } from '$lib/types/database';
-	import { enumLabel } from '$lib/utils/sustainability';
+	import type { MechanicalProperty, PrintDirection } from '#lib/types/database.ts';
+	import { enumLabel } from '#lib/utils/sustainability.ts';
 	import {
 		formatMechanicalValue,
 		groupMechanical,
 		propertyLabel,
 		specimenSummary
-	} from '$lib/utils/mechanical';
+	} from '#lib/utils/mechanical.ts';
 
 	interface Props {
 		mechanical?: MechanicalProperty[];

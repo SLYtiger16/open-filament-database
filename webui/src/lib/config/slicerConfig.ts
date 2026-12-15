@@ -5,10 +5,10 @@
  */
 
 import { createForm, getValueSnapshot } from '@sjsf/form';
-import { formDefaults } from '$lib/utils/formDefaults';
-import { applyFormattedTitles } from '$lib/utils/schemaUtils';
-import { customTranslation } from '$lib/utils/translations';
-import { fetchEntitySchema } from '$lib/services/schemaService';
+import { formDefaults } from '#lib/utils/formDefaults.ts';
+import { applyFormattedTitles } from '#lib/utils/schemaUtils.ts';
+import { customTranslation } from '#lib/utils/translations.ts';
+import { fetchEntitySchema } from '#lib/services/schemaService.ts';
 
 // --- Module-level cache populated by loadSlicerConfig() ---
 

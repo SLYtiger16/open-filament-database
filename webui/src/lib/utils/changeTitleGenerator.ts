@@ -14,8 +14,8 @@
  *   "Update Bambu Lab PLA Basic and add 3 variants"
  */
 
-import type { EntityChange } from '$lib/types/changes';
-import { parsePath } from '$lib/utils/changePaths';
+import type { EntityChange } from '#lib/types/changes.ts';
+import { parsePath } from '#lib/utils/changePaths.ts';
 
 // ────────────────────────────────────────────────────────────────
 // Types

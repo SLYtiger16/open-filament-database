@@ -1,6 +1,6 @@
 import { get } from 'svelte/store';
-import { useChangeTracking } from '$lib/stores/environment';
-import { changeStore } from '$lib/stores/changes';
+import { useChangeTracking } from '#lib/stores/environment.ts';
+import { changeStore } from '#lib/stores/changes.ts';
 
 /**
  * Service for handling image storage in cloud mode.

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Tooltip from './Tooltip.svelte';
-	import { Checkbox } from '$lib/components/ui';
+	import { Checkbox } from '#lib/components/ui/index.ts';
 
 	interface Props {
 		checked: boolean;
@@ -23,7 +23,7 @@
 		onkeydown={(e) => e.key === 'Enter' && toggle()}
 		role="button"
 		tabindex="0"
-		class="flex items-center text-sm font-medium text-foreground cursor-pointer select-none"
+		class="flex cursor-pointer items-center text-sm font-medium text-foreground select-none"
 	>
 		{label}
 		{#if tooltip}<Tooltip text={tooltip} />{/if}

@@ -3,10 +3,10 @@ import type { RequestHandler } from './$types';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { spawn } from 'node:child_process';
-import { IS_LOCAL } from '$lib/server/cloudProxy';
-import { entityPathToFsPath, entityPathToDir, cleanEntityData, reconcileWithDisk, DATA_DIR, STORES_DIR, JSON_INDENT_LOCAL } from '$lib/server/saveUtils';
+import { IS_LOCAL } from '#lib/server/cloudProxy.ts';
+import { entityPathToFsPath, entityPathToDir, cleanEntityData, reconcileWithDisk, DATA_DIR, STORES_DIR, JSON_INDENT_LOCAL } from '#lib/server/saveUtils.ts';
 
-import { MAX_IMAGE_SIZE_BYTES } from '$lib/config/imageConfig';
+import { MAX_IMAGE_SIZE_BYTES } from '#lib/config/imageConfig.ts';
 
 const REPO_ROOT = path.resolve(process.cwd(), '..');
 const ALLOWED_IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.svg', '.gif', '.webp']);

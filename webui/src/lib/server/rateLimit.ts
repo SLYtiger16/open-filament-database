@@ -2,7 +2,7 @@
  * Simple in-memory IP-based rate limiter for anonymous submissions.
  * Sliding window counter per IP address.
  */
-import { env as privateEnv } from '$env/dynamic/private';
+import { ANON_RATE_LIMIT_PER_HOUR } from '$app/env/private';
 
 interface RateEntry {
 	timestamps: number[];
@@ -12,12 +12,12 @@ const entries = new Map<string, RateEntry>();
 const WINDOW_MS = 60 * 60 * 1000; // 1 hour
 
 function getLimit(): number {
-	return parseInt(privateEnv.ANON_RATE_LIMIT_PER_HOUR || '5', 10);
+	return parseInt(ANON_RATE_LIMIT_PER_HOUR || '5', 10);
 }
 
 /** Remove timestamps outside the sliding window */
 function prune(entry: RateEntry, now: number): void {
-	entry.timestamps = entry.timestamps.filter(t => now - t < WINDOW_MS);
+	entry.timestamps = entry.timestamps.filter((t) => now - t < WINDOW_MS);
 }
 
 /**
@@ -47,12 +47,15 @@ export function checkRateLimit(ip: string): { allowed: boolean; retryAfterMs?: n
 }
 
 // Periodic cleanup of stale IPs (every 10 minutes)
-setInterval(() => {
-	const now = Date.now();
-	for (const [ip, entry] of entries) {
-		prune(entry, now);
-		if (entry.timestamps.length === 0) {
-			entries.delete(ip);
+setInterval(
+	() => {
+		const now = Date.now();
+		for (const [ip, entry] of entries) {
+			prune(entry, now);
+			if (entry.timestamps.length === 0) {
+				entries.delete(ip);
+			}
 		}
-	}
-}, 10 * 60 * 1000).unref();
+	},
+	10 * 60 * 1000
+).unref();

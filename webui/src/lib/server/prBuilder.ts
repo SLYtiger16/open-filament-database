@@ -4,7 +4,7 @@
  */
 import { promises as fs } from 'fs';
 import path from 'path';
-import { IS_CLOUD, API_BASE } from '$lib/server/cloudProxy';
+import { IS_CLOUD, API_BASE } from '#lib/server/cloudProxy.ts';
 import {
 	SAFE_SEGMENT,
 	isUuidSegment,
@@ -12,12 +12,12 @@ import {
 	preserveCanonicalFields,
 	stripUnanchoredUuid,
 	JSON_INDENT_REPO
-} from '$lib/server/saveUtils';
+} from '#lib/server/saveUtils.ts';
 import {
 	getRecursiveTree,
 	getBlobText,
 	createBlob
-} from '$lib/server/github';
+} from '#lib/server/github.ts';
 
 const REPO_ROOT = path.resolve(process.cwd(), '..');
 const SCHEMAS_DIR = path.join(REPO_ROOT, 'schemas');

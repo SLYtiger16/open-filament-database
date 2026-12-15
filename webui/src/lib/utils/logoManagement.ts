@@ -5,7 +5,7 @@
  * Supports both 'brand' and 'store' entity types.
  */
 
-import { changeStore } from '$lib/stores/changes';
+import { changeStore } from '#lib/stores/changes.ts';
 
 /**
  * Extract the filename from a data URL

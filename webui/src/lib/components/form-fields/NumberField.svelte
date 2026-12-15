@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Tooltip from './Tooltip.svelte';
-	import { INPUT_CLASSES, LABEL_CLASSES, REQUIRED_INDICATOR } from '$lib/styles/formStyles';
+	import { INPUT_CLASSES, LABEL_CLASSES, REQUIRED_INDICATOR } from '#lib/styles/formStyles.ts';
 
 	interface Props {
 		value: number | undefined;

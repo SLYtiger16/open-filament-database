@@ -6,7 +6,7 @@
  * helpers only create blank entries and strip what the contributor left empty.
  */
 
-import type { Sustainability } from '$lib/types/database';
+import type { Sustainability } from '#lib/types/database.ts';
 
 /** The subset of JSON Schema the sustainability editor reads. */
 export interface JsonSchema {

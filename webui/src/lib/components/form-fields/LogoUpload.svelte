@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { useChangeTracking, isCloudMode, apiBaseUrl } from '$lib/stores/environment';
-	import { changeStore } from '$lib/stores/changes';
-	import { Button, Checkbox } from '$lib/components/ui';
+	import { useChangeTracking, isCloudMode, apiBaseUrl } from '#lib/stores/environment.ts';
+	import { changeStore } from '#lib/stores/changes.ts';
+	import { Button, Checkbox } from '#lib/components/ui/index.ts';
 	import {
 		validateImage,
 		resizeImage,
@@ -11,7 +11,7 @@
 		isSvgDataUrl,
 		type ImageValidationResult,
 		type ProcessedImage
-	} from '$lib/utils/imageProcessing';
+	} from '#lib/utils/imageProcessing.ts';
 
 	interface Props {
 		currentLogo?: string;

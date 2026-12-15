@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { db } from '$lib/services/database';
-	import type { Store } from '$lib/types/database';
-	import { INPUT_XS_CLASSES, LABEL_COMPACT_CLASSES } from '$lib/styles/formStyles';
+	import { db } from '#lib/services/database.ts';
+	import type { Store } from '#lib/types/database.ts';
+	import { INPUT_XS_CLASSES, LABEL_COMPACT_CLASSES } from '#lib/styles/formStyles.ts';
 
 	interface Props {
 		value: string;

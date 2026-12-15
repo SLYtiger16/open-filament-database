@@ -6,7 +6,7 @@
  * the system clipboard for cross-tab sharing.
  */
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 export type ClipboardEntityType = 'brand' | 'material' | 'filament' | 'variant' | 'store';
 

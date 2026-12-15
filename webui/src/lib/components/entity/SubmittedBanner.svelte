@@ -8,9 +8,9 @@
 	 * filament has no reason to re-create it.
 	 *
 	 * A merged entry is also shown, because merging does not make the change visible: the
-	 * upstream dataset is rebuilt once a night (see `$lib/config/datasetSchedule.ts`).
+	 * upstream dataset is rebuilt once a night (see `#lib/config/datasetSchedule.ts`).
 	 */
-	import type { SubmittedEntry } from '$lib/types/changes';
+	import type { SubmittedEntry } from '#lib/types/changes.ts';
 
 	interface Props {
 		entry: SubmittedEntry;

@@ -25,7 +25,7 @@ import {
 	checkMechanicalEntry,
 	findDuplicateMechanical
 } from '../dataQuality';
-import type { RecycledContent } from '$lib/types/database';
+import type { RecycledContent } from '#lib/types/database.ts';
 
 describe('isTitleCased', () => {
 	it('accepts a title-cased name', () => {

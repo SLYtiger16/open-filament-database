@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Entry, JsonSchema } from '$lib/utils/sustainability';
+	import type { Entry, JsonSchema } from '#lib/utils/sustainability.ts';
 	import MechanicalEditor from '../MechanicalEditor.svelte';
 
 	let { schema, initial = [] }: { schema: JsonSchema; initial?: Entry[] } = $props();

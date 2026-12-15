@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import type { Store } from '$lib/types/database';
-	import { Button, FixHint } from '$lib/components/ui';
+	import type { Store } from '#lib/types/database.ts';
+	import { Button, FixHint } from '#lib/components/ui/index.ts';
 	import UrlField from './UrlField.svelte';
-	import { INPUT_XS_CLASSES, LABEL_COMPACT_CLASSES } from '$lib/styles/formStyles';
-	import { getHost, rewriteHost, isStorefrontRoot } from '$lib/utils/urlSanitizer';
+	import { INPUT_XS_CLASSES, LABEL_COMPACT_CLASSES } from '#lib/styles/formStyles.ts';
+	import { getHost, rewriteHost, isStorefrontRoot } from '#lib/utils/urlSanitizer.ts';
 
 	interface Props {
 		storeId: string;
@@ -48,7 +48,16 @@
 		const labels = host.toLowerCase().split('.').filter(Boolean);
 		const generic = new Set(['www', 'www2', 'm', 'shop', 'store', 'us', 'eu', 'uk', 'de', 'en']);
 		while (labels.length > 2 && generic.has(labels[0])) labels.shift();
-		const twoPart = new Set(['co.uk', 'com.au', 'co.jp', 'com.br', 'co.nz', 'com.mx', 'co.za', 'co.in']);
+		const twoPart = new Set([
+			'co.uk',
+			'com.au',
+			'co.jp',
+			'com.br',
+			'co.nz',
+			'com.mx',
+			'co.za',
+			'co.in'
+		]);
 		if (labels.length >= 3 && twoPart.has(labels.slice(-2).join('.'))) labels.splice(-2, 2);
 		else if (labels.length >= 2) labels.pop();
 		return labels.join('.');
@@ -96,8 +105,8 @@
 	}
 </script>
 
-<div class="border border-border/50 rounded p-2 mb-2 bg-muted/30">
-	<div class="flex justify-between items-center mb-2">
+<div class="mb-2 rounded border border-border/50 bg-muted/30 p-2">
+	<div class="mb-2 flex items-center justify-between">
 		<span class="text-xs font-medium">Link {index + 1}</span>
 		<Button
 			type="button"
@@ -105,7 +114,7 @@
 			title="Remove purchase link {index + 1}"
 			variant="ghost"
 			size="sm"
-			class="text-destructive hover:text-destructive/80 h-6 px-2 text-xs"
+			class="h-6 px-2 text-xs text-destructive hover:text-destructive/80"
 		>
 			Remove
 		</Button>
@@ -139,8 +148,8 @@
 			/>
 			{#if storefrontRoot}
 				<FixHint level="error" compact href={url} class="mt-1.5">
-					That's the shop homepage, not a product page. Link the page for this specific
-					product — or leave this blank until you have one.
+					That's the shop homepage, not a product page. Link the page for this specific product — or
+					leave this blank until you have one.
 				</FixHint>
 			{:else if hostMismatch}
 				<FixHint

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import Tooltip from './Tooltip.svelte';
-	import { Button } from '$lib/components/ui';
-	import CloseIcon from '$lib/components/icons/CloseIcon.svelte';
-	import { INPUT_CLASSES, LABEL_CLASSES, REQUIRED_INDICATOR } from '$lib/styles/formStyles';
+	import { Button } from '#lib/components/ui/index.ts';
+	import CloseIcon from '#lib/components/icons/CloseIcon.svelte';
+	import { INPUT_CLASSES, LABEL_CLASSES, REQUIRED_INDICATOR } from '#lib/styles/formStyles.ts';
 
 	interface Props {
 		values: string[];
@@ -54,7 +54,7 @@
 			<div class="flex items-stretch">
 				<input
 					type="text"
-					value={value}
+					{value}
 					oninput={(e) => handleInput(index, e)}
 					class="{INPUT_CLASSES} rounded-r-none border-r-0{uppercase ? ' uppercase' : ''}"
 					{placeholder}
@@ -63,19 +63,28 @@
 				<button
 					type="button"
 					onclick={() => removeField(index)}
-					class="flex items-center px-2 border border-input border-l-0 rounded-r-md text-muted-foreground hover:text-destructive transition-colors"
+					class="flex items-center rounded-r-md border border-l-0 border-input px-2 text-muted-foreground transition-colors hover:text-destructive"
 					title="Remove"
 				>
-					<span class="border-l border-input h-5 mr-2"></span>
+					<span class="mr-2 h-5 border-l border-input"></span>
 					<CloseIcon />
 				</button>
 			</div>
 		{/each}
 		<Button type="button" onclick={addField} variant="secondary" size="sm">
-				<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
-					<path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
-				</svg>
-				Add
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				class="mr-1 h-4 w-4"
+				viewBox="0 0 20 20"
+				fill="currentColor"
+			>
+				<path
+					fill-rule="evenodd"
+					d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+					clip-rule="evenodd"
+				/>
+			</svg>
+			Add
 		</Button>
 	</div>
 </div>

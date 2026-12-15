@@ -1,5 +1,5 @@
 import { get } from 'svelte/store';
-import { isLocalMode, apiBaseUrl, isCloudMode } from '$lib/stores/environment';
+import { isLocalMode, apiBaseUrl, isCloudMode } from '#lib/stores/environment.ts';
 import { apiCache, getTTLForPath, isCacheEnabled } from './cache';
 
 /**

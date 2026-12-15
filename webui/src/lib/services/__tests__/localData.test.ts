@@ -3,12 +3,12 @@
  * and the IndexedDB image cache while preserving the settings allowlist.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { SETTINGS_STORAGE_KEYS } from '$lib/config/storageKeys';
+import { SETTINGS_STORAGE_KEYS } from '#lib/config/storageKeys.ts';
 
 vi.mock('$app/environment', () => ({ browser: true }));
 
 const mocks = vi.hoisted(() => ({ clearAll: vi.fn(async () => {}) }));
-vi.mock('$lib/services/imageDb', () => ({ clearAll: mocks.clearAll }));
+vi.mock('#lib/services/imageDb.ts', () => ({ clearAll: mocks.clearAll }));
 
 import { clearLocalDataExceptSettings } from '../localData';
 

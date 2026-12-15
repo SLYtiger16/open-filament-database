@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
-import { activeJobs, type Job, tryAcquireValidationLock, releaseValidationLock } from '$lib/server/jobManager';
-import { IS_CLOUD } from '$lib/server/cloudProxy';
-import { runCloudValidation } from '$lib/server/cloudValidator';
-import { tryRustValidate } from '$lib/server/rustValidator';
+import { activeJobs, type Job, tryAcquireValidationLock, releaseValidationLock } from '#lib/server/jobManager.ts';
+import { IS_CLOUD } from '#lib/server/cloudProxy.ts';
+import { runCloudValidation } from '#lib/server/cloudValidator.ts';
+import { tryRustValidate } from '#lib/server/rustValidator.ts';
 
 const ALLOWED_TYPES = new Set(['full', 'json_files', 'logo_files', 'folder_names', 'store_ids']);
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

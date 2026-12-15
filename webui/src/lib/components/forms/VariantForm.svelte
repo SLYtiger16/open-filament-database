@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack, tick } from 'svelte';
-	import { db } from '$lib/services/database';
+	import { db } from '#lib/services/database.ts';
 	import type {
 		Store,
 		VariantSize,
@@ -8,25 +8,25 @@
 		Sustainability,
 		ContainerDetails,
 		ContainerMaterial
-	} from '$lib/types/database';
-	import { SchemaForm } from '$lib/components/forms';
+	} from '#lib/types/database.ts';
+	import { SchemaForm } from '#lib/components/forms/index.ts';
 	import {
 		Tooltip,
 		SizeCard,
 		TextField,
 		FormFieldRow,
 		SustainabilityEditor
-	} from '$lib/components/form-fields';
-	import { pruneEntry, pruneSustainability } from '$lib/utils/sustainability';
-	import { fetchEntitySchema } from '$lib/services/schemaService';
-	import { TRAIT_CATEGORIES, findTraitByKey } from '$lib/config/traitConfig';
-	import { PlusIcon, CloseIcon, CubeIcon, ChevronDownIcon } from '$lib/components/icons';
-	import { toggleSetItem } from '$lib/utils/setHelpers';
+	} from '#lib/components/form-fields/index.ts';
+	import { pruneEntry, pruneSustainability } from '#lib/utils/sustainability.ts';
+	import { fetchEntitySchema } from '#lib/services/schemaService.ts';
+	import { TRAIT_CATEGORIES, findTraitByKey } from '#lib/config/traitConfig.ts';
+	import { PlusIcon, CloseIcon, CubeIcon, ChevronDownIcon } from '#lib/components/icons/index.ts';
+	import { toggleSetItem } from '#lib/utils/setHelpers.ts';
 	import {
 		detectSuggestedTraits,
 		loadTraitRules,
 		type TraitRule
-	} from '$lib/utils/traitSuggestions';
+	} from '#lib/utils/traitSuggestions.ts';
 	import {
 		checkNameCasing,
 		checkNameLeadingCase,
@@ -35,21 +35,21 @@
 		containerMaterialOf,
 		findRedundantSizes,
 		suggestTraitsFromSiblings
-	} from '$lib/utils/dataQuality';
+	} from '#lib/utils/dataQuality.ts';
 	import {
 		fibersFromTraitKeys,
 		checkFiberConflict,
 		type FiberKind
-	} from '$lib/utils/fiberConflict';
-	import { Button, FixHint } from '$lib/components/ui';
-	import { removeIdFromSchema } from '$lib/utils/schemaUtils';
+	} from '#lib/utils/fiberConflict.ts';
+	import { Button, FixHint } from '#lib/components/ui/index.ts';
+	import { removeIdFromSchema } from '#lib/utils/schemaUtils.ts';
 	import { initializeFormData, buildSubmitData } from './schemaFormUtils';
-	import { stripTrackersDeep, isStorefrontRoot } from '$lib/utils/urlSanitizer';
-	import { isValidColorHex } from '$lib/utils/colorHex';
+	import { stripTrackersDeep, isStorefrontRoot } from '#lib/utils/urlSanitizer.ts';
+	import { isValidColorHex } from '#lib/utils/colorHex.ts';
 	import type { SchemaFormConfig } from './schemaFormTypes';
-	import { formDrafts } from '$lib/stores/formDrafts';
-	import { generateSlug } from '$lib/services/entityService';
-	import { useSettledField } from '$lib/utils/settledField.svelte';
+	import { formDrafts } from '#lib/stores/formDrafts.ts';
+	import { generateSlug } from '#lib/services/entityService.ts';
+	import { useSettledField } from '#lib/utils/settledField.svelte.ts';
 
 	interface Props {
 		variant?: any;
@@ -94,7 +94,20 @@
 		sharedLinkOwners?: Record<string, string[]>;
 	}
 
-	let { variant = null, schema: externalSchema, onSubmit, saving = false, draftKey, filamentName, materialType, siblingFibers = [], siblingNames = [], siblingTraits = [], sharedLinkOwners = {}, filamentSustainability }: Props = $props();
+	let {
+		variant = null,
+		schema: externalSchema,
+		onSubmit,
+		saving = false,
+		draftKey,
+		filamentName,
+		materialType,
+		siblingFibers = [],
+		siblingNames = [],
+		siblingTraits = [],
+		sharedLinkOwners = {},
+		filamentSustainability
+	}: Props = $props();
 
 	type ColorStandards = {
 		ral: string;
@@ -114,7 +127,11 @@
 		sustainability?: Sustainability;
 	};
 
-	const COLOR_STANDARD_FIELDS: Array<{ key: keyof ColorStandards; label: string; placeholder: string }> = [
+	const COLOR_STANDARD_FIELDS: Array<{
+		key: keyof ColorStandards;
+		label: string;
+		placeholder: string;
+	}> = [
 		{ key: 'ral', label: 'RAL', placeholder: 'e.g., 3001' },
 		{ key: 'ncs', label: 'NCS', placeholder: 'e.g., S 1080-Y70R' },
 		{ key: 'pantone', label: 'Pantone', placeholder: 'e.g., 18-1664 TPX' },
@@ -231,7 +248,13 @@
 				draftRestored = false;
 				return;
 			}
-			formData = initializeFormData(preparedSchema, variant, config.hiddenFields, config.fieldMappings, config.typeOverrides);
+			formData = initializeFormData(
+				preparedSchema,
+				variant,
+				config.hiddenFields,
+				config.fieldMappings,
+				config.typeOverrides
+			);
 			initializeSizes();
 			selectedTraits = new Set(
 				variant?.traits
@@ -251,11 +274,11 @@
 	let selectedTraits = $state<Set<string>>(
 		new Set(
 			initialDraft?.selectedTraits ??
-			(variant?.traits
-				? Object.entries(variant.traits)
-						.filter(([_, v]) => v === true)
-						.map(([k]) => k)
-				: [])
+				(variant?.traits
+					? Object.entries(variant.traits)
+							.filter(([_, v]) => v === true)
+							.map(([k]) => k)
+					: [])
 		)
 	);
 
@@ -320,7 +343,8 @@
 
 		for (const [catKey, category] of Object.entries(TRAIT_CATEGORIES)) {
 			const matchingTraits = category.traits.filter(
-				(t) => t.label.toLowerCase().includes(search) || t.description.toLowerCase().includes(search)
+				(t) =>
+					t.label.toLowerCase().includes(search) || t.description.toLowerCase().includes(search)
 			);
 			if (matchingTraits.length > 0) {
 				filtered[catKey] = { ...category, traits: matchingTraits };
@@ -494,9 +518,7 @@
 	}
 
 	// A lowercase colour name beside Title Case siblings (#451, #452).
-	let nameCasing = $derived(
-		checkNameCasing(settledName.value, siblingNames)
-	);
+	let nameCasing = $derived(checkNameCasing(settledName.value, siblingNames));
 
 	function fixNameCasing() {
 		if (nameCasing) formData.name = nameCasing.suggestion;
@@ -505,9 +527,7 @@
 	// A name that simply starts lowercase. Unlike the nudge above this needs no
 	// siblings to compare against, so it also covers the first colour of a filament.
 	// Suppressed while the sibling nudge is showing, to avoid two hints on one field.
-	let nameLeadingCase = $derived(
-		nameCasing ? null : checkNameLeadingCase(settledName.value)
-	);
+	let nameLeadingCase = $derived(nameCasing ? null : checkNameLeadingCase(settledName.value));
 
 	function fixNameLeadingCase() {
 		if (nameLeadingCase) formData.name = nameLeadingCase.suggestion;
@@ -631,7 +651,9 @@
 
 	// Remove purchase link from a size
 	function removePurchaseLink(sizeIndex: number, linkIndex: number) {
-		sizes[sizeIndex].value.purchase_links = sizes[sizeIndex].value.purchase_links.filter((_, i) => i !== linkIndex);
+		sizes[sizeIndex].value.purchase_links = sizes[sizeIndex].value.purchase_links.filter(
+			(_, i) => i !== linkIndex
+		);
 	}
 
 	// ==================== FORM SUBMISSION ====================
@@ -642,7 +664,8 @@
 		// Validate required fields. `color_hex` may hold several colours (multi-colour
 		// variants) — every one of them has to be a complete hex value.
 		if (!data.name || !isValidColorHex(data.color_hex)) {
-			validationError = 'Name and color are required fields, and every color must be a full 6-digit hex.';
+			validationError =
+				'Name and color are required fields, and every color must be a full 6-digit hex.';
 			return;
 		}
 
@@ -658,7 +681,9 @@
 		}
 
 		// Check that at least one size has required fields
-		const validSizes = sizes.filter((s) => s.value.filament_weight !== undefined && s.value.diameter !== undefined);
+		const validSizes = sizes.filter(
+			(s) => s.value.filament_weight !== undefined && s.value.diameter !== undefined
+		);
 
 		if (validSizes.length === 0) {
 			validationError = 'At least one size must have filament weight and diameter filled in.';
@@ -703,8 +728,10 @@
 			if (s.value.uuid) sizeValue.uuid = s.value.uuid;
 			// Preserve former UUIDs so old references still resolve after a move/merge.
 			if (s.value.moved_from) sizeValue.moved_from = s.value.moved_from;
-			if (s.value.empty_spool_weight != null) sizeValue.empty_spool_weight = s.value.empty_spool_weight;
-			if (s.value.spool_core_diameter != null) sizeValue.spool_core_diameter = s.value.spool_core_diameter;
+			if (s.value.empty_spool_weight != null)
+				sizeValue.empty_spool_weight = s.value.empty_spool_weight;
+			if (s.value.spool_core_diameter != null)
+				sizeValue.spool_core_diameter = s.value.spool_core_diameter;
 			if (s.value.gtin) sizeValue.gtin = s.value.gtin;
 			if (s.value.article_number) sizeValue.article_number = s.value.article_number;
 			sizeValue.discontinued = s.value.discontinued ?? false;
@@ -734,7 +761,13 @@
 		}
 
 		// Build submit data using utility (handles field mappings automatically)
-		const submitData = buildSubmitData(preparedSchema, data, config.hiddenFields, config.fieldMappings, config.transforms);
+		const submitData = buildSubmitData(
+			preparedSchema,
+			data,
+			config.hiddenFields,
+			config.fieldMappings,
+			config.transforms
+		);
 
 		// Add custom fields not handled by schema
 		submitData.sizes = sizesData;
@@ -787,310 +820,324 @@
 	});
 </script>
 
-<svelte:window onkeydown={(e) => { if (e.key === 'Escape' && showTraitDropdown) { e.stopImmediatePropagation(); showTraitDropdown = false; } }} />
+<svelte:window
+	onkeydown={(e) => {
+		if (e.key === 'Escape' && showTraitDropdown) {
+			e.stopImmediatePropagation();
+			showTraitDropdown = false;
+		}
+	}}
+/>
 
 {#if !preparedSchema}
-	<div class="flex items-center justify-center h-32">
+	<div class="flex h-32 items-center justify-center">
 		<p class="text-muted-foreground">Loading form...</p>
 	</div>
 {:else}
-{#if validationError}<FixHint level="error" message={validationError} class="mb-4" />{/if}
-{#if nameMaterialToken}
-	<FixHint fixLabel="Fix" onFix={fixName} fixTitle="Remove the material type from the colour name" class="mb-4">
-		Material type <strong>{nameMaterialToken}</strong> is redundant in the colour name — the material is already set separately. Consider removing it.
-	</FixHint>
-{/if}
-{#if nameWhitespace}
-	<FixHint
-		level="error"
-		fixLabel="Fix"
-		onFix={fixNameWhitespace}
-		fixTitle="Trim the name to “{nameWhitespace.suggestion}”"
-		class="mb-4"
+	{#if validationError}<FixHint level="error" message={validationError} class="mb-4" />{/if}
+	{#if nameMaterialToken}
+		<FixHint
+			fixLabel="Fix"
+			onFix={fixName}
+			fixTitle="Remove the material type from the colour name"
+			class="mb-4"
+		>
+			Material type <strong>{nameMaterialToken}</strong> is redundant in the colour name — the material
+			is already set separately. Consider removing it.
+		</FixHint>
+	{/if}
+	{#if nameWhitespace}
+		<FixHint
+			level="error"
+			fixLabel="Fix"
+			onFix={fixNameWhitespace}
+			fixTitle="Trim the name to “{nameWhitespace.suggestion}”"
+			class="mb-4"
+		>
+			The name {nameWhitespace.reason}. It will look identical to
+			<strong>{nameWhitespace.suggestion}</strong> everywhere but count as a different colour.
+		</FixHint>
+	{/if}
+	{#if nameLeadingCase}
+		<FixHint
+			fixLabel="Fix"
+			onFix={fixNameLeadingCase}
+			fixTitle="Rename to “{nameLeadingCase.suggestion}”"
+			class="mb-4"
+		>
+			Colour names are shown capitalised everywhere they appear. Rename to
+			<strong>{nameLeadingCase.suggestion}</strong>.
+		</FixHint>
+	{/if}
+	{#if nameCasing}
+		<FixHint
+			fixLabel="Fix"
+			onFix={fixNameCasing}
+			fixTitle="Rename to “{nameCasing.suggestion}”"
+			class="mb-4"
+		>
+			Other colours of this filament use Title Case (e.g. <strong>{nameCasing.example}</strong>).
+			Rename to <strong>{nameCasing.suggestion}</strong> so it reads consistently.
+		</FixHint>
+	{/if}
+	<SchemaForm
+		schema={preparedSchema}
+		bind:data={formData}
+		{config}
+		{saving}
+		submitLabel={variant?.id ? 'Update Variant' : 'Create Variant'}
+		submitDisabled={!canSubmit}
+		onSubmit={handleSubmit}
 	>
-		The name {nameWhitespace.reason}. It will look identical to
-		<strong>{nameWhitespace.suggestion}</strong> everywhere but count as a different colour.
-	</FixHint>
-{/if}
-{#if nameLeadingCase}
-	<FixHint
-		fixLabel="Fix"
-		onFix={fixNameLeadingCase}
-		fixTitle="Rename to “{nameLeadingCase.suggestion}”"
-		class="mb-4"
-	>
-		Colour names are shown capitalised everywhere they appear. Rename to
-		<strong>{nameLeadingCase.suggestion}</strong>.
-	</FixHint>
-{/if}
-{#if nameCasing}
-	<FixHint
-		fixLabel="Fix"
-		onFix={fixNameCasing}
-		fixTitle="Rename to “{nameCasing.suggestion}”"
-		class="mb-4"
-	>
-		Other colours of this filament use Title Case (e.g. <strong>{nameCasing.example}</strong>).
-		Rename to <strong>{nameCasing.suggestion}</strong> so it reads consistently.
-	</FixHint>
-{/if}
-<SchemaForm
-	schema={preparedSchema}
-	bind:data={formData}
-	{config}
-	{saving}
-	submitLabel={variant?.id ? 'Update Variant' : 'Create Variant'}
-	submitDisabled={!canSubmit}
-	onSubmit={handleSubmit}
->
-	{#snippet afterFields()}
-		<!-- Color Standards Section -->
-		<div class="border-t pt-4 mt-2">
-			<h3 class="text-sm font-medium text-foreground flex items-center mb-3">
-				Color Standards
-				<Tooltip text={SECTION_TOOLTIPS.colorStandards} />
-			</h3>
-			<FormFieldRow columns={3} gap="sm">
-				{#each COLOR_STANDARD_FIELDS as field (field.key)}
-					<TextField
-						bind:value={colorStandards[field.key]}
-						id="color-standard-{field.key}"
-						label={field.label}
-						placeholder={field.placeholder}
-						maxLength={1000}
-					/>
-				{/each}
-			</FormFieldRow>
-		</div>
-
-		<!-- Traits Section -->
-		<div class="border-t pt-4 mt-2">
-			<div class="flex items-center justify-between mb-3">
-				<h3 class="text-sm font-medium text-foreground flex items-center">
-					Traits
-					<Tooltip text={SECTION_TOOLTIPS.traits} />
+		{#snippet afterFields()}
+			<!-- Color Standards Section -->
+			<div class="mt-2 border-t pt-4">
+				<h3 class="mb-3 flex items-center text-sm font-medium text-foreground">
+					Color Standards
+					<Tooltip text={SECTION_TOOLTIPS.colorStandards} />
 				</h3>
-				<span bind:this={addButtonRef}>
-					<Button
-						variant="outline"
-						size="sm"
-						onclick={toggleTraitDropdown}
-						class="border-dashed"
-					>
-						<PlusIcon class="h-3 w-3" />
-						Add
-					</Button>
-				</span>
-			</div>
-
-			<!-- Fiber conflict guard: a filament can't mix carbon fiber and glass fiber -->
-			{#if fiberConflict}
-				<FixHint level="error" compact message={fiberConflict.message} class="mb-3" />
-			{/if}
-
-			<!-- Suggested traits, from the name and from the filament's other colours -->
-			{#if pendingSuggestions.length > 0}
-				<div class="mb-3 flex flex-col gap-2 rounded-md border border-primary/30 bg-primary/5 p-2.5">
-					<span class="text-xs text-foreground">This variant likely needs:</span>
-					<div class="flex flex-wrap gap-1.5">
-						{#each pendingSuggestions as key (key)}
-							{@const info = findTraitByKey(key)}
-							{@const reason = suggestionReasons.get(key)}
-							<Button
-								variant="outline"
-								size="sm"
-								onclick={() => addSuggestion(key)}
-								class="h-7 rounded-full border-primary/40 px-3 text-xs"
-								title={[info?.description, reason && `Suggested because ${reason}.`]
-									.filter(Boolean)
-									.join(' ')}
-							>
-								<PlusIcon class="h-3 w-3" />
-								{info?.label || key}
-								{#if reason}
-									<span class="ml-1 text-muted-foreground">— {reason}</span>
-								{/if}
-							</Button>
-						{/each}
-						{#if pendingSuggestions.length > 1}
-							<Button
-								variant="secondary"
-								size="sm"
-								onclick={addAllSuggestions}
-								class="h-7 rounded-full px-3 text-xs"
-							>
-								Add all
-							</Button>
-						{/if}
-					</div>
-				</div>
-			{/if}
-
-			<!-- Selected traits as tiles -->
-			<div class="flex flex-wrap gap-1.5">
-				{#each [...selectedTraits] as traitKey}
-					{@const traitInfo = findTraitByKey(traitKey)}
-					<Button
-						variant="secondary"
-						size="sm"
-						onclick={() => removeTrait(traitKey)}
-						class="h-7 rounded-full px-3 text-xs"
-						title="Click to remove: {traitInfo?.description}"
-					>
-						{traitInfo?.label || traitKey}
-						<CloseIcon class="h-3 w-3" />
-					</Button>
-				{/each}
-				{#if selectedTraits.size === 0}
-					<span class="text-xs text-muted-foreground">No traits selected</span>
-				{/if}
-			</div>
-
-			<!-- Dropdown menu -->
-			{#if showTraitDropdown}
-				<!-- svelte-ignore a11y_no_static_element_interactions a11y_click_events_have_key_events -->
-				<div class="fixed inset-0 z-[99]" onclick={() => (showTraitDropdown = false)}></div>
-				<div
-					class="fixed w-72 bg-popover border border-border rounded-lg shadow-lg z-100 max-h-80 overflow-hidden flex flex-col"
-					style="top: {dropdownPosition.top}px; right: {dropdownPosition.right}px;"
-					role="listbox"
-					aria-label="Select traits"
-				>
-					<div class="p-2 border-b border-border">
-						<input
-							type="text"
-							bind:value={traitSearch}
-							placeholder="Search traits..."
-							class="w-full px-2 py-1.5 text-sm bg-background text-foreground border border-border rounded focus:ring-1 focus:ring-ring focus:border-ring"
+				<FormFieldRow columns={3} gap="sm">
+					{#each COLOR_STANDARD_FIELDS as field (field.key)}
+						<TextField
+							bind:value={colorStandards[field.key]}
+							id="color-standard-{field.key}"
+							label={field.label}
+							placeholder={field.placeholder}
+							maxLength={1000}
 						/>
-					</div>
+					{/each}
+				</FormFieldRow>
+			</div>
 
-					<div class="overflow-y-auto flex-1 p-1">
-						{#each Object.entries(filteredCategories) as [catKey, category]}
-							{@const unselectedTraits = category.traits.filter((t) => !selectedTraits.has(t.key))}
-							{#if unselectedTraits.length > 0}
-								<div class="mb-1">
-									<Button
-										variant="ghost"
-										size="sm"
-										onclick={() => toggleCategory(catKey)}
-										class="w-full h-auto justify-between px-2 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
-									>
-										<span>{category.label}</span>
-										<ChevronDownIcon
-											class="h-3 w-3 transition-transform {expandedCategories.has(catKey) ? 'rotate-180' : ''}"
-										/>
-									</Button>
-									{#if expandedCategories.has(catKey)}
-										<div class="pl-2 py-1 space-y-0.5">
-											{#each unselectedTraits as trait}
-												<Button
-													variant="ghost"
-													size="sm"
-													onclick={() => addTrait(trait.key)}
-													class="w-full h-auto justify-start px-2 py-1 text-xs hover:bg-primary/10"
-													title={trait.description}
-												>
-													<PlusIcon class="h-3 w-3 text-muted-foreground" />
-													{trait.label}
-												</Button>
-											{/each}
-										</div>
+			<!-- Traits Section -->
+			<div class="mt-2 border-t pt-4">
+				<div class="mb-3 flex items-center justify-between">
+					<h3 class="flex items-center text-sm font-medium text-foreground">
+						Traits
+						<Tooltip text={SECTION_TOOLTIPS.traits} />
+					</h3>
+					<span bind:this={addButtonRef}>
+						<Button variant="outline" size="sm" onclick={toggleTraitDropdown} class="border-dashed">
+							<PlusIcon class="h-3 w-3" />
+							Add
+						</Button>
+					</span>
+				</div>
+
+				<!-- Fiber conflict guard: a filament can't mix carbon fiber and glass fiber -->
+				{#if fiberConflict}
+					<FixHint level="error" compact message={fiberConflict.message} class="mb-3" />
+				{/if}
+
+				<!-- Suggested traits, from the name and from the filament's other colours -->
+				{#if pendingSuggestions.length > 0}
+					<div
+						class="mb-3 flex flex-col gap-2 rounded-md border border-primary/30 bg-primary/5 p-2.5"
+					>
+						<span class="text-xs text-foreground">This variant likely needs:</span>
+						<div class="flex flex-wrap gap-1.5">
+							{#each pendingSuggestions as key (key)}
+								{@const info = findTraitByKey(key)}
+								{@const reason = suggestionReasons.get(key)}
+								<Button
+									variant="outline"
+									size="sm"
+									onclick={() => addSuggestion(key)}
+									class="h-7 rounded-full border-primary/40 px-3 text-xs"
+									title={[info?.description, reason && `Suggested because ${reason}.`]
+										.filter(Boolean)
+										.join(' ')}
+								>
+									<PlusIcon class="h-3 w-3" />
+									{info?.label || key}
+									{#if reason}
+										<span class="ml-1 text-muted-foreground">— {reason}</span>
 									{/if}
-								</div>
+								</Button>
+							{/each}
+							{#if pendingSuggestions.length > 1}
+								<Button
+									variant="secondary"
+									size="sm"
+									onclick={addAllSuggestions}
+									class="h-7 rounded-full px-3 text-xs"
+								>
+									Add all
+								</Button>
 							{/if}
-						{/each}
-
-						{#if Object.keys(filteredCategories).length === 0}
-							<div class="text-center py-4 text-sm text-muted-foreground">No traits found</div>
-						{/if}
+						</div>
 					</div>
+				{/if}
+
+				<!-- Selected traits as tiles -->
+				<div class="flex flex-wrap gap-1.5">
+					{#each [...selectedTraits] as traitKey}
+						{@const traitInfo = findTraitByKey(traitKey)}
+						<Button
+							variant="secondary"
+							size="sm"
+							onclick={() => removeTrait(traitKey)}
+							class="h-7 rounded-full px-3 text-xs"
+							title="Click to remove: {traitInfo?.description}"
+						>
+							{traitInfo?.label || traitKey}
+							<CloseIcon class="h-3 w-3" />
+						</Button>
+					{/each}
+					{#if selectedTraits.size === 0}
+						<span class="text-xs text-muted-foreground">No traits selected</span>
+					{/if}
+				</div>
+
+				<!-- Dropdown menu -->
+				{#if showTraitDropdown}
+					<!-- svelte-ignore a11y_no_static_element_interactions a11y_click_events_have_key_events -->
+					<div class="fixed inset-0 z-[99]" onclick={() => (showTraitDropdown = false)}></div>
+					<div
+						class="fixed z-100 flex max-h-80 w-72 flex-col overflow-hidden rounded-lg border border-border bg-popover shadow-lg"
+						style="top: {dropdownPosition.top}px; right: {dropdownPosition.right}px;"
+						role="listbox"
+						aria-label="Select traits"
+					>
+						<div class="border-b border-border p-2">
+							<input
+								type="text"
+								bind:value={traitSearch}
+								placeholder="Search traits..."
+								class="w-full rounded border border-border bg-background px-2 py-1.5 text-sm text-foreground focus:border-ring focus:ring-1 focus:ring-ring"
+							/>
+						</div>
+
+						<div class="flex-1 overflow-y-auto p-1">
+							{#each Object.entries(filteredCategories) as [catKey, category]}
+								{@const unselectedTraits = category.traits.filter(
+									(t) => !selectedTraits.has(t.key)
+								)}
+								{#if unselectedTraits.length > 0}
+									<div class="mb-1">
+										<Button
+											variant="ghost"
+											size="sm"
+											onclick={() => toggleCategory(catKey)}
+											class="h-auto w-full justify-between px-2 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+										>
+											<span>{category.label}</span>
+											<ChevronDownIcon
+												class="h-3 w-3 transition-transform {expandedCategories.has(catKey)
+													? 'rotate-180'
+													: ''}"
+											/>
+										</Button>
+										{#if expandedCategories.has(catKey)}
+											<div class="space-y-0.5 py-1 pl-2">
+												{#each unselectedTraits as trait}
+													<Button
+														variant="ghost"
+														size="sm"
+														onclick={() => addTrait(trait.key)}
+														class="h-auto w-full justify-start px-2 py-1 text-xs hover:bg-primary/10"
+														title={trait.description}
+													>
+														<PlusIcon class="h-3 w-3 text-muted-foreground" />
+														{trait.label}
+													</Button>
+												{/each}
+											</div>
+										{/if}
+									</div>
+								{/if}
+							{/each}
+
+							{#if Object.keys(filteredCategories).length === 0}
+								<div class="py-4 text-center text-sm text-muted-foreground">No traits found</div>
+							{/if}
+						</div>
+					</div>
+				{/if}
+			</div>
+
+			<!-- Sustainability Section -->
+			{#if sustainabilitySchema}
+				<div class="mt-4 border-t pt-4">
+					<h3 class="mb-3 flex items-center text-sm font-medium text-foreground">
+						Sustainability
+						<Tooltip text={sustainabilitySchema.description} />
+					</h3>
+					{#if recycledTraitIssue}
+						<FixHint
+							level={recycledTraitIssue.level === 'error' ? 'error' : 'warn'}
+							message={recycledTraitIssue.message}
+							compact
+							class="mb-3"
+						/>
+					{/if}
+					<SustainabilityEditor
+						bind:value={sustainability}
+						schema={sustainabilitySchema}
+						idPrefix="variant-sustainability"
+						note="Anything set here replaces the filament's value for that field; leave a section empty to use the filament's."
+					/>
 				</div>
 			{/if}
-		</div>
+		{/snippet}
 
-		<!-- Sustainability Section -->
-		{#if sustainabilitySchema}
-			<div class="border-t pt-4 mt-4">
-				<h3 class="text-sm font-medium text-foreground flex items-center mb-3">
-					Sustainability
-					<Tooltip text={sustainabilitySchema.description} />
+		{#snippet rightColumnContent()}
+			<div class="mb-3 flex shrink-0 items-center justify-between">
+				<h3 class="flex items-center text-sm font-medium text-foreground">
+					Sizes <span class="ml-1 text-destructive">*</span>
+					<Tooltip text={SECTION_TOOLTIPS.sizes} />
 				</h3>
-				{#if recycledTraitIssue}
+				<Button size="sm" onclick={addSize}>+ Add Size</Button>
+			</div>
+
+			<div class="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
+				{#if redundantSizes.length > 0}
 					<FixHint
-						level={recycledTraitIssue.level === 'error' ? 'error' : 'warn'}
-						message={recycledTraitIssue.message}
+						level="error"
 						compact
-						class="mb-3"
+						fixLabel={redundantSizes.length === 1 ? 'Remove it' : 'Remove them'}
+						onFix={fixRedundantSizes}
+						fixTitle="Drop the duplicate size rows, keeping the more detailed one"
+					>
+						{redundantSizes.length === 1 ? 'Size' : 'Sizes'}
+						{redundantSizes.map((d) => `#${d.index + 1}`).join(', ')}
+						{redundantSizes.length === 1 ? 'adds' : 'add'} nothing over an earlier row. Give
+						{redundantSizes.length === 1 ? 'it' : 'them'} a SKU, GTIN or purchase link, or remove
+						{redundantSizes.length === 1 ? 'it' : 'them'}.
+					</FixHint>
+				{/if}
+				{#if showLinkNudge}
+					<FixHint
+						compact
+						message="No purchase links yet — add one so people can find where to buy this."
+						fixLabel="Add link"
+						onFix={() => addPurchaseLink(0)}
 					/>
 				{/if}
-				<SustainabilityEditor
-					bind:value={sustainability}
-					schema={sustainabilitySchema}
-					idPrefix="variant-sustainability"
-					note="Anything set here replaces the filament's value for that field; leave a section empty to use the filament's."
-				/>
+				{#if sizes.length > 0}
+					{#each sizes as size, sizeIndex (size.id)}
+						<SizeCard
+							id={size.id}
+							bind:value={size.value}
+							index={sizeIndex}
+							{stores}
+							canRemove={sizes.length > 1}
+							onRemove={() => removeSize(sizeIndex)}
+							onAddLink={() => addPurchaseLink(sizeIndex)}
+							onRemoveLink={(linkIndex) => removePurchaseLink(sizeIndex, linkIndex)}
+							{sharedWith}
+							containerDetailsSchema={containerDetailsSchema()}
+						/>
+					{/each}
+				{:else}
+					<div class="flex h-full flex-col items-center justify-center p-4 text-center">
+						<CubeIcon class="mb-3 h-12 w-12 text-muted-foreground" />
+						<p class="text-sm text-muted-foreground">
+							No sizes added yet. Click "Add Size" to add spool configurations.
+						</p>
+					</div>
+				{/if}
 			</div>
-		{/if}
-	{/snippet}
-
-	{#snippet rightColumnContent()}
-		<div class="flex items-center justify-between mb-3 shrink-0">
-			<h3 class="text-sm font-medium text-foreground flex items-center">
-				Sizes <span class="text-destructive ml-1">*</span>
-				<Tooltip text={SECTION_TOOLTIPS.sizes} />
-			</h3>
-			<Button size="sm" onclick={addSize}>
-				+ Add Size
-			</Button>
-		</div>
-
-		<div class="flex-1 overflow-y-auto space-y-4 pr-1 min-h-0">
-			{#if redundantSizes.length > 0}
-				<FixHint
-					level="error"
-					compact
-					fixLabel={redundantSizes.length === 1 ? 'Remove it' : 'Remove them'}
-					onFix={fixRedundantSizes}
-					fixTitle="Drop the duplicate size rows, keeping the more detailed one"
-				>
-					{redundantSizes.length === 1 ? 'Size' : 'Sizes'}
-					{redundantSizes.map((d) => `#${d.index + 1}`).join(', ')}
-					{redundantSizes.length === 1 ? 'adds' : 'add'} nothing over an earlier row. Give
-					{redundantSizes.length === 1 ? 'it' : 'them'} a SKU, GTIN or purchase link, or remove
-					{redundantSizes.length === 1 ? 'it' : 'them'}.
-				</FixHint>
-			{/if}
-			{#if showLinkNudge}
-				<FixHint
-					compact
-					message="No purchase links yet — add one so people can find where to buy this."
-					fixLabel="Add link"
-					onFix={() => addPurchaseLink(0)}
-				/>
-			{/if}
-			{#if sizes.length > 0}
-				{#each sizes as size, sizeIndex (size.id)}
-					<SizeCard
-						id={size.id}
-						bind:value={size.value}
-						index={sizeIndex}
-						{stores}
-						canRemove={sizes.length > 1}
-						onRemove={() => removeSize(sizeIndex)}
-						onAddLink={() => addPurchaseLink(sizeIndex)}
-						onRemoveLink={(linkIndex) => removePurchaseLink(sizeIndex, linkIndex)}
-						{sharedWith}
-						containerDetailsSchema={containerDetailsSchema()}
-					/>
-				{/each}
-			{:else}
-				<div class="flex flex-col items-center justify-center h-full text-center p-4">
-					<CubeIcon class="h-12 w-12 text-muted-foreground mb-3" />
-					<p class="text-sm text-muted-foreground">No sizes added yet. Click "Add Size" to add spool configurations.</p>
-				</div>
-			{/if}
-		</div>
-	{/snippet}
-</SchemaForm>
+		{/snippet}
+	</SchemaForm>
 {/if}

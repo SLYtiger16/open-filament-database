@@ -1,22 +1,22 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import type { SearchRecord, SearchEntityType, GtinIndexFile } from '$lib/types/search';
+	import type { SearchRecord, SearchEntityType, GtinIndexFile } from '#lib/types/search.ts';
 	import {
 		loadSearchIndex,
 		loadGtinIndex,
 		gtinRecordsFor,
 		layerChanges,
 		searchRecords
-	} from '$lib/services/searchIndex';
-	import { looksLikeBarcode } from '$lib/utils/gtin';
-	import { EntityCard } from '$lib/components/entity';
-	import { BackButton } from '$lib/components';
-	import { changes, changesList } from '$lib/stores/changes';
-	import { submittedStore, submittedCount } from '$lib/stores/submitted';
-	import { useChangeTracking } from '$lib/stores/environment';
-	import { getChildChangeProps, NO_CHANGES, type ChangeProps } from '$lib/utils/deletedStubs';
+	} from '#lib/services/searchIndex.ts';
+	import { looksLikeBarcode } from '#lib/utils/gtin.ts';
+	import { EntityCard } from '#lib/components/entity/index.ts';
+	import { BackButton } from '#lib/components/index.ts';
+	import { changes, changesList } from '#lib/stores/changes.ts';
+	import { submittedStore, submittedCount } from '#lib/stores/submitted.ts';
+	import { useChangeTracking } from '#lib/stores/environment.ts';
+	import { getChildChangeProps, NO_CHANGES, type ChangeProps } from '#lib/utils/deletedStubs.ts';
 
 	const PAGE_SIZE = 24;
 
@@ -38,9 +38,12 @@
 	let error: string | null = $state(null);
 
 	// URL is the source of truth for query/page/type.
-	let query = $derived($page.url.searchParams.get('q') ?? '');
-	let currentPage = $derived(Math.max(1, parseInt($page.url.searchParams.get('page') ?? '1', 10) || 1));
-	let typeFilter = $derived(($page.url.searchParams.get('type') as SearchEntityType | null) ?? null);
+	let query = $derived(page.url.searchParams.get('q') ?? '');
+
+	let currentPage = $derived(
+		Math.max(1, parseInt(page.url.searchParams.get('page') ?? '1', 10) || 1)
+	);
+	let typeFilter = $derived((page.url.searchParams.get('type') as SearchEntityType | null) ?? null);
 
 	// Staged contributor edits, layered over the base index (reactive on the stores).
 	let submittedChanges = $derived.by(() => {
@@ -59,8 +62,7 @@
 	$effect(() => {
 		if (looksLikeBarcode(query) && !gtinIndex) {
 			loadGtinIndex()
-				.then((index) => (gtinIndex = index))
-				// A missing or unpublished index just means no barcode matches.
+				.then((index) => (gtinIndex = index)) // A missing or unpublished index just means no barcode matches.
 				.catch(() => (gtinIndex = null));
 		}
 	});
@@ -88,7 +90,7 @@
 	});
 
 	function navigate(updates: { page?: number; type?: SearchEntityType | null }) {
-		const params = new URLSearchParams($page.url.searchParams);
+		const params = new URLSearchParams(page.url.searchParams.toString());
 		if (updates.type !== undefined) {
 			if (updates.type) params.set('type', updates.type);
 			else params.delete('type');
@@ -100,8 +102,8 @@
 		}
 		const qs = params.toString();
 		const url = `/search${qs ? `?${qs}` : ''}`;
-		if (url !== $page.url.pathname + $page.url.search) {
-			goto(url, { keepFocus: true, noScroll: true });
+		if (url !== page.url.pathname + page.url.search) {
+			goto(url, { reset: false });
 		}
 	}
 
@@ -152,12 +154,14 @@
 		<BackButton href="/" label="Home" />
 		<h1 class="text-3xl font-bold">Search</h1>
 		{#if query}
-			<p class="text-muted-foreground mt-1">
+			<p class="mt-1 text-muted-foreground">
 				{result.total}
 				{result.total === 1 ? 'result' : 'results'} for "{query}"
 			</p>
 		{:else}
-			<p class="text-muted-foreground mt-1">Search across brands, stores, materials, and filaments.</p>
+			<p class="mt-1 text-muted-foreground">
+				Search across brands, stores, materials, and filaments.
+			</p>
 		{/if}
 	</div>
 
@@ -201,14 +205,22 @@
 					name={record.name}
 					id={entityId(record)}
 					logo={record.logo}
-					logoType={record.type === 'brand' ? 'brand' : record.type === 'store' ? 'store' : undefined}
+					logoType={record.type === 'brand'
+						? 'brand'
+						: record.type === 'store'
+							? 'store'
+							: undefined}
 					logoEntityId={logoEntityId(record)}
 					showLogo={record.type === 'brand' || record.type === 'store'}
 					secondaryInfo={secondaryInfo(record)}
 					badge={record.type === 'material' && record.materialType
 						? { text: record.materialType, color: 'blue' }
 						: undefined}
-					hoverColor={record.type === 'material' ? 'purple' : record.type === 'store' ? 'blue' : 'green'}
+					hoverColor={record.type === 'material'
+						? 'purple'
+						: record.type === 'store'
+							? 'blue'
+							: 'green'}
 					hasLocalChanges={cp.hasLocalChanges}
 					localChangeType={cp.localChangeType}
 					hasDescendantChanges={cp.hasDescendantChanges}

@@ -3,7 +3,7 @@
  */
 
 import { writable, derived } from 'svelte/store';
-import { STORAGE_KEY_REOPEN_WIZARD } from '$lib/config/storageKeys';
+import { STORAGE_KEY_REOPEN_WIZARD } from '#lib/config/storageKeys.ts';
 
 interface GitHubUser {
 	login: string;

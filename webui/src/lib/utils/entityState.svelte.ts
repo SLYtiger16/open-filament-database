@@ -8,10 +8,10 @@
  */
 
 import { get } from 'svelte/store';
-import { changeStore } from '$lib/stores/changes';
-import { submittedStore } from '$lib/stores/submitted';
-import { useChangeTracking } from '$lib/stores/environment';
-import { hasDescendantChanges as treeHasDescendantChanges } from '$lib/utils/changeTreeOps';
+import { changeStore } from '#lib/stores/changes.ts';
+import { submittedStore } from '#lib/stores/submitted.ts';
+import { useChangeTracking } from '#lib/stores/environment.ts';
+import { hasDescendantChanges as treeHasDescendantChanges } from '#lib/utils/changeTreeOps.ts';
 
 export interface EntityStateConfig {
 	/** Function returning the entity path for change detection */

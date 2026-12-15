@@ -5,13 +5,13 @@
  */
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { isAnonBotEnabled, createAnonPR, amendAnonPR } from '$lib/server/anonBot';
-import { runCloudValidation } from '$lib/server/cloudValidator';
-import { sendWebhook } from '$lib/server/webhooks';
-import { trackSubmission, getSubmission } from '$lib/server/submissionStore';
-import { getSimplyPrintToken, getSimplyPrintUser } from '$lib/server/auth';
-import { checkRateLimit } from '$lib/server/rateLimit';
-import type { Job } from '$lib/server/jobManager';
+import { isAnonBotEnabled, createAnonPR, amendAnonPR } from '#lib/server/anonBot.ts';
+import { runCloudValidation } from '#lib/server/cloudValidator.ts';
+import { sendWebhook } from '#lib/server/webhooks.ts';
+import { trackSubmission, getSubmission } from '#lib/server/submissionStore.ts';
+import { getSimplyPrintToken, getSimplyPrintUser } from '#lib/server/auth.ts';
+import { checkRateLimit } from '#lib/server/rateLimit.ts';
+import type { Job } from '#lib/server/jobManager.ts';
 import crypto from 'crypto';
 
 export const POST: RequestHandler = async ({ request, cookies, getClientAddress }) => {

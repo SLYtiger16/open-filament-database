@@ -6,19 +6,19 @@
  * and stores fall back to in-memory only (no persistence).
  */
 import pg from 'pg';
-import { env as privateEnv } from '$env/dynamic/private';
+
+import { DATABASE_URL, DATABASE_SSL } from '$app/env/private';
 
 const { Pool } = pg;
-
 let pool: pg.Pool | null = null;
 
 export function getPool(): pg.Pool | null {
 	if (pool) return pool;
-	if (!privateEnv.DATABASE_URL) return null;
+	if (!DATABASE_URL) return null;
 
 	pool = new Pool({
-		connectionString: privateEnv.DATABASE_URL,
-		ssl: privateEnv.DATABASE_SSL === 'false' ? false : { rejectUnauthorized: false },
+		connectionString: DATABASE_URL,
+		ssl: DATABASE_SSL === 'false' ? false : { rejectUnauthorized: false },
 		max: 5,
 		idleTimeoutMillis: 30_000
 	});

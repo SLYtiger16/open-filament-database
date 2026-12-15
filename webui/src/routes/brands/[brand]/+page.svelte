@@ -1,33 +1,63 @@
 <script lang="ts">
-	import { websiteList } from '$lib/utils/websites';
-	import { page } from '$app/stores';
+	import { websiteList } from '#lib/utils/websites.ts';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import type { Brand, Material } from '$lib/types/database';
-	import { Modal, MessageBanner, Button, DeleteEntityModal, EntityActionDropdown, CloudCompareModal, DuplicateOptionsModal } from '$lib/components/ui';
-	import { duplicateBrandChildren, loadBrandChildren, pasteBrandChildren, loadMaterialChildren, pasteMaterialChildren } from '$lib/services/duplicateService';
-	import { BrandForm, MaterialForm } from '$lib/components/forms';
-	import { BackButton } from '$lib/components/actions';
-	import { DataDisplay } from '$lib/components/layout';
-	import { Logo, EntityDetails, EntityCard, ChildListPanel, SubmittedBanner, InFlightHint, OrcaDownloadButton } from '$lib/components/entity';
-	import { orcaBundleUrl } from '$lib/utils/orcaLinks';
-	import { createMessageHandler } from '$lib/utils/messageHandler.svelte';
-	import { createEntityState } from '$lib/utils/entityState.svelte';
-	import { createDeleteFlow } from '$lib/utils/useDeleteFlow.svelte';
-	import { createCopyAction, createDuplicateAction, createPasteHandler } from '$lib/utils/useEntityActions.svelte';
-	import { saveLogoImage } from '$lib/utils/logoManagement';
-	import { db } from '$lib/services/database';
-	import { generateMaterialType, generateSlug, mergeEntityData } from '$lib/services/entityService';
-	import { fetchEntitySchema } from '$lib/services/schemaService';
+	import type { Brand, Material } from '#lib/types/database.ts';
+	import {
+		Modal,
+		MessageBanner,
+		Button,
+		DeleteEntityModal,
+		EntityActionDropdown,
+		CloudCompareModal,
+		DuplicateOptionsModal
+	} from '#lib/components/ui/index.ts';
+	import {
+		duplicateBrandChildren,
+		loadBrandChildren,
+		pasteBrandChildren,
+		loadMaterialChildren,
+		pasteMaterialChildren
+	} from '#lib/services/duplicateService.ts';
+	import { BrandForm, MaterialForm } from '#lib/components/forms/index.ts';
+	import { BackButton } from '#lib/components/actions/index.ts';
+	import { DataDisplay } from '#lib/components/layout/index.ts';
+	import {
+		Logo,
+		EntityDetails,
+		EntityCard,
+		ChildListPanel,
+		SubmittedBanner,
+		InFlightHint,
+		OrcaDownloadButton
+	} from '#lib/components/entity/index.ts';
+	import { orcaBundleUrl } from '#lib/utils/orcaLinks.ts';
+	import { createMessageHandler } from '#lib/utils/messageHandler.svelte.ts';
+	import { createEntityState } from '#lib/utils/entityState.svelte.ts';
+	import { createDeleteFlow } from '#lib/utils/useDeleteFlow.svelte.ts';
+	import {
+		createCopyAction,
+		createDuplicateAction,
+		createPasteHandler
+	} from '#lib/utils/useEntityActions.svelte.ts';
+	import { saveLogoImage } from '#lib/utils/logoManagement.ts';
+	import { db } from '#lib/services/database.ts';
+	import {
+		generateMaterialType,
+		generateSlug,
+		mergeEntityData
+	} from '#lib/services/entityService.ts';
+	import { fetchEntitySchema } from '#lib/services/schemaService.ts';
 	import { untrack } from 'svelte';
-	import { changes } from '$lib/stores/changes';
-	import { submittedStore } from '$lib/stores/submitted';
-	import { useChangeTracking } from '$lib/stores/environment';
-	import { withDeletedStubs, getChildChangeProps } from '$lib/utils/deletedStubs';
-	import { getCountryName } from '$lib/data/countryCodes';
-	import { getClipboard } from '$lib/services/clipboardService';
-	import { formDrafts } from '$lib/stores/formDrafts';
+	import { changes } from '#lib/stores/changes.ts';
+	import { submittedStore } from '#lib/stores/submitted.ts';
+	import { useChangeTracking } from '#lib/stores/environment.ts';
+	import { withDeletedStubs, getChildChangeProps } from '#lib/utils/deletedStubs.ts';
+	import { getCountryName } from '#lib/data/countryCodes.ts';
+	import { getClipboard } from '#lib/services/clipboardService.ts';
+	import { formDrafts } from '#lib/stores/formDrafts.ts';
 
-	let brandId: string = $derived($page.params.brand!);
+	let brandId: string = $derived(page.params.brand!);
 	let brandEditDraftKey = $derived(`edit:brand:${brandId}`);
 	let materialCreateDraftKey = $derived(`create:material:${brandId}`);
 	const BRAND_CREATE_DRAFT_KEY = 'create:brand';
@@ -48,23 +78,27 @@
 
 	// Material types this brand actually sells, for the OrcaSlicer bundle gate:
 	// the exporter writes no zip for a brand whose materials it all skips.
-	let brandMaterialTypes = $derived(materials.map((m) => m.materialType ?? m.material ?? '').filter(Boolean));
+	let brandMaterialTypes = $derived(
+		materials.map((m) => m.materialType ?? m.material ?? '').filter(Boolean)
+	);
 
-	let displayMaterials = $derived.by(() => withDeletedStubs({
-		changes: $changes,
-		submitted: submittedStore,
-		useChangeTracking: $useChangeTracking,
-		parentPath: `brands/${brandId}`,
-		namespace: 'materials',
-		items: materials,
-		getKeys: (m) => [m.id, m.materialType, m.material?.toLowerCase()],
-		buildStub: (id, name) => ({ id, materialType: id, material: name } as unknown as Material)
-	}));
+	let displayMaterials = $derived.by(() =>
+		withDeletedStubs({
+			changes: $changes,
+			submitted: submittedStore,
+			useChangeTracking: $useChangeTracking,
+			parentPath: `brands/${brandId}`,
+			namespace: 'materials',
+			items: materials,
+			getKeys: (m) => [m.id, m.materialType, m.material?.toLowerCase()],
+			buildStub: (id, name) => ({ id, materialType: id, material: name }) as unknown as Material
+		})
+	);
 
 	const messageHandler = createMessageHandler();
 
 	const entityState = createEntityState({
-		getEntityPath: () => brand ? `brands/${brandId}` : null,
+		getEntityPath: () => (brand ? `brands/${brandId}` : null),
 		getEntity: () => brand
 	});
 
@@ -90,17 +124,21 @@
 		prefillMaterialData = data as Material;
 		showCreateMaterialModal = true;
 	});
-	const materialPaste = createPasteHandler('material', (data) => {
-		createMaterialError = null;
-		formDrafts.clear(materialCreateDraftKey);
-		prefillMaterialData = data as Material;
-		showCreateMaterialModal = true;
-	}, (data) => {
-		const newMaterialType = generateMaterialType(data.material);
-		return !!materials.find(
-			(m) => (m.materialType || m.material || '').toLowerCase() === newMaterialType.toLowerCase()
-		);
-	});
+	const materialPaste = createPasteHandler(
+		'material',
+		(data) => {
+			createMaterialError = null;
+			formDrafts.clear(materialCreateDraftKey);
+			prefillMaterialData = data as Material;
+			showCreateMaterialModal = true;
+		},
+		(data) => {
+			const newMaterialType = generateMaterialType(data.material);
+			return !!materials.find(
+				(m) => (m.materialType || m.material || '').toLowerCase() === newMaterialType.toLowerCase()
+			);
+		}
+	);
 
 	$effect(() => {
 		if (!showCreateMaterialModal) {
@@ -132,7 +170,8 @@
 					const brandPath = `brands/${id}`;
 					const change = untrack(() => $changes.get(brandPath));
 					if (untrack(() => $useChangeTracking) && change?.operation === 'delete') {
-						error = 'This brand has been deleted in your local changes. Export your changes to finalize the deletion.';
+						error =
+							'This brand has been deleted in your local changes. Export your changes to finalize the deletion.';
 					} else {
 						error = 'Brand not found';
 					}
@@ -145,7 +184,6 @@
 				materials = materialsData;
 				schema = schemaData;
 				materialSchema = matSchemaData;
-
 			} catch (e) {
 				if (gen !== loadGeneration) return;
 				error = e instanceof Error ? e.message : 'Failed to load brand';
@@ -344,7 +382,9 @@
 			deleteFn: () => db.deleteMaterial(brandId, matType, material),
 			navigateOnDelete: null,
 			onSuccess: () => {
-				materials = materials.filter((m) => (m.materialType ?? m.material.toLowerCase()) !== matType);
+				materials = materials.filter(
+					(m) => (m.materialType ?? m.material.toLowerCase()) !== matType
+				);
 			}
 		});
 	}
@@ -358,7 +398,7 @@
 	<title>{brand ? `${brand.name}` : 'Brand Not Found'}</title>
 </svelte:head>
 
-<div class="container mx-auto px-4 py-8 max-w-6xl">
+<div class="container mx-auto max-w-6xl px-4 py-8">
 	<div class="mb-6">
 		<BackButton href="/brands" label="Brands" />
 	</div>
@@ -368,7 +408,7 @@
 			<header class="mb-6 flex items-center gap-4">
 				<Logo src={brandData.logo} alt={brandData.name} type="brand" id={brandData.id} size="lg" />
 				<div>
-					<h1 class="text-3xl font-bold mb-2">{brandData.name}</h1>
+					<h1 class="mb-2 text-3xl font-bold">{brandData.name}</h1>
 					<p class="text-muted-foreground">ID: {brandData.slug || brandData.id}</p>
 				</div>
 			</header>
@@ -383,7 +423,7 @@
 				<MessageBanner type={messageHandler.type} message={messageHandler.message} />
 			{/if}
 
-			<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+			<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
 				<EntityDetails
 					entity={brandData}
 					title="Brand Details"
@@ -391,8 +431,18 @@
 						{ key: 'name' },
 						{ key: 'website', type: 'link', values: websiteList },
 						{ key: 'origin', format: (v: string) => getCountryName(v) },
-						{ key: 'logo', type: 'logo', logoType: 'brand', logoEntityId: brandData.slug ?? brandData.id },
-						{ key: 'orcaslicer_bundle', label: 'OrcaSlicer', hide: () => !orcaBundleUrl(brandId, brandMaterialTypes), customRender: orcaBundleRender }
+						{
+							key: 'logo',
+							type: 'logo',
+							logoType: 'brand',
+							logoEntityId: brandData.slug ?? brandData.id
+						},
+						{
+							key: 'orcaslicer_bundle',
+							label: 'OrcaSlicer',
+							hide: () => !orcaBundleUrl(brandId, brandMaterialTypes),
+							customRender: orcaBundleRender
+						}
 					]}
 				>
 					{#snippet actions()}
@@ -405,7 +455,10 @@
 								isLocalCreate={entityState.isLocalCreate}
 								onDuplicate={() => brandDuplicate.request(brandData)}
 								onCopyRequest={() => brandCopy.request(brandData, `brands/${brandId}`)}
-								onPaste={(data) => { formDrafts.clear(BRAND_CREATE_DRAFT_KEY); entityState.openPaste(data); }}
+								onPaste={(data) => {
+									formDrafts.clear(BRAND_CREATE_DRAFT_KEY);
+									entityState.openPaste(data);
+								}}
 								onDelete={openDeleteBrand}
 								onViewDiff={entityState.openCloudCompare}
 							/>
@@ -425,7 +478,12 @@
 					{#each displayMaterials as material}
 						{@const materialHref = `/brands/${brandData.slug ?? brandData.id}/${material.materialType ?? material.material.toLowerCase()}`}
 						{@const materialPath = `brands/${brandId}/materials/${material.materialType ?? material.material.toLowerCase()}`}
-						{@const changeProps = getChildChangeProps($changes, $useChangeTracking, materialPath, submittedStore)}
+						{@const changeProps = getChildChangeProps(
+							$changes,
+							$useChangeTracking,
+							materialPath,
+							submittedStore
+						)}
 						<EntityCard
 							entity={material}
 							href={materialHref}
@@ -442,7 +500,8 @@
 							onCopy={() => materialCopy.request(material, materialPath)}
 							onDuplicate={() => materialDuplicate.request(material)}
 							onPaste={materialPaste}
-							onDelete={changeProps.localChangeType === 'delete' || changeProps.submittedChangeType === 'delete'
+							onDelete={changeProps.localChangeType === 'delete' ||
+							changeProps.submittedChangeType === 'delete'
 								? undefined
 								: () => openDeleteMaterial(material)}
 						/>
@@ -453,7 +512,12 @@
 	</DataDisplay>
 </div>
 
-<Modal show={entityState.showEditModal} title="Edit Brand" onClose={entityState.closeEdit} maxWidth="3xl">
+<Modal
+	show={entityState.showEditModal}
+	title="Edit Brand"
+	onClose={entityState.closeEdit}
+	maxWidth="3xl"
+>
 	{#if brand && schema}
 		<BrandForm
 			{brand}
@@ -480,52 +544,117 @@
 />
 
 <!-- Copy/Duplicate options modals (brand-level) -->
-<DuplicateOptionsModal show={brandCopy.showOptions} onClose={brandCopy.close} onSelect={brandCopy.select} title="Copy Brand"
-	childrenDescription="Copies all materials, filaments, and variants into the clipboard along with the brand." />
-<DuplicateOptionsModal show={brandDuplicate.showOptions} onClose={brandDuplicate.close} onSelect={brandDuplicate.select} title="Duplicate Brand"
-	childrenDescription="Copies all materials, filaments, and variants under this brand into the new duplicate." />
+<DuplicateOptionsModal
+	show={brandCopy.showOptions}
+	onClose={brandCopy.close}
+	onSelect={brandCopy.select}
+	title="Copy Brand"
+	childrenDescription="Copies all materials, filaments, and variants into the clipboard along with the brand."
+/>
+<DuplicateOptionsModal
+	show={brandDuplicate.showOptions}
+	onClose={brandDuplicate.close}
+	onSelect={brandDuplicate.select}
+	title="Duplicate Brand"
+	childrenDescription="Copies all materials, filaments, and variants under this brand into the new duplicate."
+/>
 
 <!-- Copy/Duplicate options modals (material cards) -->
-<DuplicateOptionsModal show={materialCopy.showOptions} onClose={materialCopy.close} onSelect={materialCopy.select} title="Copy Material"
-	childrenDescription="Copies all filaments and variants into the clipboard along with the material." />
-<DuplicateOptionsModal show={materialDuplicate.showOptions} onClose={materialDuplicate.close} onSelect={materialDuplicate.select} title="Duplicate Material"
-	childrenDescription="Copies all filaments and variants under this material into the new duplicate." />
+<DuplicateOptionsModal
+	show={materialCopy.showOptions}
+	onClose={materialCopy.close}
+	onSelect={materialCopy.select}
+	title="Copy Material"
+	childrenDescription="Copies all filaments and variants into the clipboard along with the material."
+/>
+<DuplicateOptionsModal
+	show={materialDuplicate.showOptions}
+	onClose={materialDuplicate.close}
+	onSelect={materialDuplicate.select}
+	title="Duplicate Material"
+	childrenDescription="Copies all filaments and variants under this material into the new duplicate."
+/>
 
 <!-- Duplicate Brand Modal -->
-<Modal show={entityState.showDuplicateModal} title="Duplicate Brand" onClose={entityState.closeDuplicate} maxWidth="3xl">
+<Modal
+	show={entityState.showDuplicateModal}
+	title="Duplicate Brand"
+	onClose={entityState.closeDuplicate}
+	maxWidth="3xl"
+>
 	{#if duplicateBrandError}
 		<MessageBanner type="error" message={duplicateBrandError} />
 	{/if}
 	{#if entityState.duplicateData && schema}
-		<BrandForm brand={entityState.duplicateData} {schema} draftKey={BRAND_CREATE_DRAFT_KEY} onSubmit={handleDuplicateBrandSubmit}
-			onLogoChange={entityState.handleLogoChange} logoChanged={entityState.logoChanged} saving={entityState.creating} />
+		<BrandForm
+			brand={entityState.duplicateData}
+			{schema}
+			draftKey={BRAND_CREATE_DRAFT_KEY}
+			onSubmit={handleDuplicateBrandSubmit}
+			onLogoChange={entityState.handleLogoChange}
+			logoChanged={entityState.logoChanged}
+			saving={entityState.creating}
+		/>
 	{/if}
 </Modal>
 
 <!-- Paste Brand Modal -->
-<Modal show={entityState.showPasteModal} title="Paste Brand" onClose={entityState.closePaste} maxWidth="3xl">
+<Modal
+	show={entityState.showPasteModal}
+	title="Paste Brand"
+	onClose={entityState.closePaste}
+	maxWidth="3xl"
+>
 	{#if duplicateBrandError}
 		<MessageBanner type="error" message={duplicateBrandError} />
 	{/if}
 	{#if entityState.pasteData && schema}
-		<BrandForm brand={entityState.pasteData} {schema} draftKey={BRAND_CREATE_DRAFT_KEY} onSubmit={handleDuplicateBrandSubmit}
-			onLogoChange={entityState.handleLogoChange} logoChanged={entityState.logoChanged} saving={entityState.creating} />
+		<BrandForm
+			brand={entityState.pasteData}
+			{schema}
+			draftKey={BRAND_CREATE_DRAFT_KEY}
+			onSubmit={handleDuplicateBrandSubmit}
+			onLogoChange={entityState.handleLogoChange}
+			logoChanged={entityState.logoChanged}
+			saving={entityState.creating}
+		/>
 	{/if}
 </Modal>
 
 <!-- Cloud Compare Modal -->
-<CloudCompareModal show={entityState.showCloudCompareModal} onClose={entityState.closeCloudCompare}
-	title="Compare Brand with Cloud" currentData={brand} apiPath="/api/brands/{brandId}" />
 
-<Modal show={showCreateMaterialModal} title="Create New Material" onClose={() => { createMaterialError = null; showCreateMaterialModal = false; }} maxWidth="5xl" height="3/4">
+<CloudCompareModal
+	show={entityState.showCloudCompareModal}
+	onClose={entityState.closeCloudCompare}
+	title="Compare Brand with Cloud"
+	currentData={brand}
+	apiPath="/api/brands/{brandId}"
+/>
+
+<Modal
+	show={showCreateMaterialModal}
+	title="Create New Material"
+	onClose={() => {
+		createMaterialError = null;
+		showCreateMaterialModal = false;
+	}}
+	maxWidth="5xl"
+	height="3/4"
+>
 	{#if createMaterialError}
 		<MessageBanner type="error" message={createMaterialError} />
 	{/if}
 	<InFlightHint path="brands/{brandId}" label="brand" />
 	{#if materialSchema}
-		<MaterialForm schema={materialSchema} entity={prefillMaterialData ?? undefined}
+		<MaterialForm
+			schema={materialSchema}
+			entity={prefillMaterialData ?? undefined}
 			draftKey={materialCreateDraftKey}
-			config={{ excludeEnumValues: { material: materials.map(m => m.material) } }}
-			onSubmit={handleCreateMaterial} saving={creatingMaterial} />
+			config={{
+				excludeEnumValues: { material: materials.map((m) => m.material) }
+			}}
+			onSubmit={handleCreateMaterial}
+			saving={creatingMaterial}
+		/>
 	{/if}
 </Modal>

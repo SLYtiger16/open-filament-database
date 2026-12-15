@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Switch } from '$lib/components/ui';
+	import { Switch } from '#lib/components/ui/index.ts';
 	import Tooltip from './Tooltip.svelte';
 
 	interface Props {
@@ -17,8 +17,8 @@
 	}
 </script>
 
-<div class="inline-flex items-center cursor-pointer gap-2">
-	<Switch checked={checked} onchange={toggle} />
+<div class="inline-flex cursor-pointer items-center gap-2">
+	<Switch {checked} onchange={toggle} />
 	<span
 		onclick={toggle}
 		onkeydown={(e) => e.key === 'Enter' && toggle()}

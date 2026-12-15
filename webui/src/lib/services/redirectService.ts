@@ -10,11 +10,11 @@
  * has no transaction, and the export pipeline expects both.
  */
 
-import { db } from '$lib/services/database';
-import { deleteEntity, type DeleteResult } from '$lib/services/entityService';
-import { opsForPath, entityOps, type Redirectable } from '$lib/services/entityRegistry';
-import { buildPath } from '$lib/utils/changePaths';
-import type { EntityPath } from '$lib/types/changeTree';
+import { db } from '#lib/services/database.ts';
+import { deleteEntity, type DeleteResult } from '#lib/services/entityService.ts';
+import { opsForPath, entityOps, type Redirectable } from '#lib/services/entityRegistry.ts';
+import { buildPath } from '#lib/utils/changePaths.ts';
+import type { EntityPath } from '#lib/types/changeTree.ts';
 
 /** A chosen replacement, resolved to change-tree coordinates. */
 export interface RedirectTarget {

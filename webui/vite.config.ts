@@ -1,3 +1,6 @@
+import adapterAuto from '@sveltejs/adapter-auto';
+import adapterNode from '@sveltejs/adapter-node';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig, loadEnv } from 'vite';
@@ -5,12 +8,14 @@ import { existsSync, copyFileSync } from 'fs';
 import { resolve } from 'path';
 
 // If .env doesn't exist, fall back to .env.example (skip in Docker builds)
-const envPath = resolve(__dirname, '.env');
-const examplePath = resolve(__dirname, '.env.example');
+const envPath = resolve(import.meta.dirname, '.env');
+const examplePath = resolve(import.meta.dirname, '.env.example');
 if (!process.env.DOCKER_BUILD && !existsSync(envPath) && existsSync(examplePath)) {
 	copyFileSync(examplePath, envPath);
 	console.log('No .env found — copied .env.example to .env');
 }
+
+const isDocker = process.env.DOCKER_BUILD === 'true';
 
 // The dev server stays on localhost:5173 by default: it serves the file-writing
 // /api/save endpoint, so binding every interface would expose a checkout to the LAN.
@@ -19,9 +24,17 @@ if (!process.env.DOCKER_BUILD && !existsSync(envPath) && existsSync(examplePath)
 // open, and a loopback-only bind is unreachable from inside Docker - which fails open,
 // so every merged contribution stays layered forever with nothing reporting why.
 export default defineConfig(({ mode }) => {
-	const env = loadEnv(mode, __dirname, 'WEBUI_DEV_');
+	const env = loadEnv(mode, import.meta.dirname, 'WEBUI_DEV_');
 	return {
-		plugins: [tailwindcss(), sveltekit()],
+		plugins: [
+			tailwindcss(),
+			sveltekit({
+				// Consult https://svelte.dev/docs/kit/integrations
+				// for more information about preprocessors
+				preprocess: vitePreprocess(),
+				adapter: isDocker ? adapterNode() : adapterAuto()
+			})
+		],
 		server: {
 			port: Number(env.WEBUI_DEV_PORT) || 5173,
 			host: env.WEBUI_DEV_HOST || 'localhost'

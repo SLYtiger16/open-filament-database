@@ -1,11 +1,11 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getSimplyPrintToken, getSimplyPrintUser } from '$lib/server/auth';
-import { env } from '$env/dynamic/private';
+import { getSimplyPrintToken, getSimplyPrintUser } from '#lib/server/auth.ts';
+import { SIMPLYPRINT_API_URL, SIMPLYPRINT_BASE_URL } from '$app/env/private';
 
 const SP_API_BASE =
-	env.SIMPLYPRINT_API_URL ||
-	`https://api.${(env.SIMPLYPRINT_BASE_URL || 'simplyprint.io').replace(/^https?:\/\//, '')}`;
+	SIMPLYPRINT_API_URL ||
+	`https://api.${(SIMPLYPRINT_BASE_URL || 'simplyprint.io').replace(/^https?:\/\//, '')}`;
 
 /** Resolve the profile picture redirect to get the final CDN URL */
 async function resolveAvatarUrl(userId: number): Promise<string | null> {

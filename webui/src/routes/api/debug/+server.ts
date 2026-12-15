@@ -1,9 +1,9 @@
 import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { env } from '$env/dynamic/public';
-import { getServerLogs } from '$lib/server/debugLog';
+import { PUBLIC_DEBUG } from '$app/env/public';
+import { getServerLogs } from '#lib/server/debugLog.ts';
 
 export function GET({ url }: RequestEvent) {
-	if (env.PUBLIC_DEBUG !== 'true') {
+	if (PUBLIC_DEBUG !== 'true') {
 		throw error(404, 'Not found');
 	}
 

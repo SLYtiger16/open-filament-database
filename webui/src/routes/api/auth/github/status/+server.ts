@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getGitHubToken, getGitHubUser } from '$lib/server/auth';
+import { getGitHubToken, getGitHubUser } from '#lib/server/auth.ts';
 
 export const GET: RequestHandler = async ({ cookies }) => {
 	const token = getGitHubToken(cookies);

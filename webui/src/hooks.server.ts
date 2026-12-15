@@ -1,7 +1,7 @@
 import { copyFileSync, existsSync } from 'fs';
 import { join } from 'path';
-import { env } from '$env/dynamic/public';
-import { installServerLogCapture } from '$lib/server/debugLog';
+import { PUBLIC_APP_MODE, PUBLIC_API_BASE_URL } from '$app/env/public';
+import { installServerLogCapture } from '#lib/server/debugLog.ts';
 
 // Install server-side log capture as early as possible so all output is buffered
 if (process.env.PUBLIC_DEBUG === 'true') {
@@ -22,7 +22,9 @@ if (process.env.PUBLIC_APP_MODE !== 'cloud') {
 			console.log('[env] .env file was missing — copied from .env.example');
 			console.log('[env] Please restart the server to load new environment variables.');
 			console.log('='.repeat(60) + '\n');
-			throw new Error('.env file was missing and has been copied from .env.example. Please restart the server.');
+			throw new Error(
+				'.env file was missing and has been copied from .env.example. Please restart the server.'
+			);
 		} else {
 			console.error('\n' + '='.repeat(60));
 			console.error('ERROR: Missing .env file and no .env.example found');
@@ -33,33 +35,37 @@ if (process.env.PUBLIC_APP_MODE !== 'cloud') {
 }
 
 // Validate required environment variables
-if (!env.PUBLIC_APP_MODE) {
+if (!PUBLIC_APP_MODE) {
 	console.error('\n' + '='.repeat(60));
 	console.error('ERROR: Missing required environment variable');
 	console.error('='.repeat(60));
-	console.error('\nPUBLIC_APP_MODE is not set. Set it in your .env file or via environment variable.');
+	console.error(
+		'\nPUBLIC_APP_MODE is not set. Set it in your .env file or via environment variable.'
+	);
 	console.error('Valid values: "local" or "cloud"');
 	console.error('\n' + '='.repeat(60) + '\n');
 	throw new Error('Missing required environment variable: PUBLIC_APP_MODE');
 }
 
-if (env.PUBLIC_APP_MODE !== 'local' && env.PUBLIC_APP_MODE !== 'cloud') {
+if (PUBLIC_APP_MODE !== 'local' && PUBLIC_APP_MODE !== 'cloud') {
 	console.error('\n' + '='.repeat(60));
 	console.error('ERROR: Invalid PUBLIC_APP_MODE value');
 	console.error('='.repeat(60));
-	console.error(`\nPUBLIC_APP_MODE is set to "${env.PUBLIC_APP_MODE}"`);
+	console.error(`\nPUBLIC_APP_MODE is set to "${PUBLIC_APP_MODE}"`);
 	console.error('Valid values: "local" or "cloud"');
 	console.error('\n' + '='.repeat(60) + '\n');
 	throw new Error('Invalid PUBLIC_APP_MODE. Must be "local" or "cloud"');
 }
 
-if (env.PUBLIC_APP_MODE === 'cloud' && !env.PUBLIC_API_BASE_URL) {
+if (PUBLIC_APP_MODE === 'cloud' && !PUBLIC_API_BASE_URL) {
 	console.error('\n' + '='.repeat(60));
 	console.error('ERROR: Missing required environment variable for cloud mode');
 	console.error('='.repeat(60));
 	console.error('\nPUBLIC_API_BASE_URL is required when PUBLIC_APP_MODE is "cloud"');
 	console.error('\n' + '='.repeat(60) + '\n');
-	throw new Error('Missing required environment variable: PUBLIC_API_BASE_URL (required for cloud mode)');
+	throw new Error(
+		'Missing required environment variable: PUBLIC_API_BASE_URL (required for cloud mode)'
+	);
 }
 
 // Validate bot env vars when enabled
@@ -83,13 +89,15 @@ if (process.env.ANON_BOT_ENABLED === 'true') {
 		throw new Error('Missing required environment variable: GITHUB_APP_INSTALLATION_ID');
 	}
 	if (!process.env.GITHUB_WEBHOOK_SECRET) {
-		console.warn('[env] GITHUB_WEBHOOK_SECRET is not set — incoming GitHub webhooks (PR merge/close tracking) will be rejected');
+		console.warn(
+			'[env] GITHUB_WEBHOOK_SECRET is not set — incoming GitHub webhooks (PR merge/close tracking) will be rejected'
+		);
 	}
 }
 
-console.log(`[env] App mode: ${env.PUBLIC_APP_MODE}`);
-if (env.PUBLIC_API_BASE_URL) {
-	console.log(`[env] API base URL: ${env.PUBLIC_API_BASE_URL}`);
+console.log(`[env] App mode: ${PUBLIC_APP_MODE}`);
+if (PUBLIC_API_BASE_URL) {
+	console.log(`[env] API base URL: ${PUBLIC_API_BASE_URL}`);
 }
 if (process.env.ANON_BOT_ENABLED === 'true') {
 	console.log(`[env] Bot submissions: enabled`);

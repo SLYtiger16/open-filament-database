@@ -23,7 +23,7 @@ const mocks = vi.hoisted(() => ({
 	)
 }));
 
-vi.mock('$lib/server/github', () => ({
+vi.mock('#lib/server/github.ts', () => ({
 	getRecursiveTree: mocks.getRecursiveTree,
 	getBlobText: mocks.getBlobText,
 	createBlob: mocks.createBlob

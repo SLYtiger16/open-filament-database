@@ -6,7 +6,7 @@
  * So a merged PR is *not* reflected upstream at merge time — it lands at the next nightly
  * build, up to ~24 h later.
  *
- * The submitted-changes overlay (`$lib/stores/submitted.ts`) has to cover exactly that
+ * The submitted-changes overlay (`#lib/stores/submitted.ts`) has to cover exactly that
  * window: dropping an entry when its PR merges makes the contributor's own work vanish from
  * their view, which is what caused duplicate submissions #442 (re-submitting #433's variants)
  * and #460 (re-creating a filament #459 had already added).

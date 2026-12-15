@@ -1,16 +1,16 @@
 import { redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { env } from '$env/dynamic/public';
-import { env as privateEnv } from '$env/dynamic/private';
-import { dev } from '$app/environment';
-import { safeReturnPath } from '$lib/server/auth';
+import { PUBLIC_GITHUB_CLIENT_ID } from '$app/env/public';
+import { GITHUB_REDIRECT_URI } from '$app/env/private';
+import { dev } from '$app/env';
+import { safeReturnPath } from '#lib/server/auth.ts';
 import crypto from 'crypto';
 
 const STATE_COOKIE = 'ofd_gh_oauth_state';
 const RETURN_COOKIE = 'ofd_gh_oauth_return';
 
 export const GET: RequestHandler = async ({ url, cookies }) => {
-	if (!env.PUBLIC_GITHUB_CLIENT_ID) {
+	if (!PUBLIC_GITHUB_CLIENT_ID) {
 		return new Response('GitHub OAuth not configured', { status: 500 });
 	}
 
@@ -36,13 +36,13 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		});
 	}
 
-	const redirectUri = privateEnv.GITHUB_REDIRECT_URI || (url.origin + '/api/auth/github/callback');
+	const redirectUri = GITHUB_REDIRECT_URI || url.origin + '/api/auth/github/callback';
 	const params = new URLSearchParams({
-		client_id: env.PUBLIC_GITHUB_CLIENT_ID,
+		client_id: PUBLIC_GITHUB_CLIENT_ID,
 		redirect_uri: redirectUri,
 		scope: 'public_repo workflow',
 		state
 	});
 
-	throw redirect(302, `https://github.com/login/oauth/authorize?${params}`);
+	throw redirect(302, `https://github.com/login/oauth/authorize?${params}`, { external: true });
 };

@@ -27,18 +27,26 @@ vi.mock('$app/environment', () => ({
 	browser: true
 }));
 
-vi.mock('$lib/stores/environment', () => ({
+vi.mock('#lib/stores/environment.ts', () => ({
 	useChangeTracking: mocks.mockUseChangeTracking
 }));
 
 // Mock IndexedDB-backed image storage
 const imageDbStore: Record<string, string> = {};
-vi.mock('$lib/services/imageDb', () => ({
-	setImage: vi.fn(async (key: string, data: string) => { imageDbStore[key] = data; }),
+vi.mock('#lib/services/imageDb.ts', () => ({
+	setImage: vi.fn(async (key: string, data: string) => {
+		imageDbStore[key] = data;
+	}),
 	getImage: vi.fn(async (key: string) => imageDbStore[key] ?? null),
-	removeImage: vi.fn(async (key: string) => { delete imageDbStore[key]; }),
-	removeImages: vi.fn(async (keys: string[]) => { for (const k of keys) delete imageDbStore[k]; }),
-	clearAll: vi.fn(async () => { for (const k of Object.keys(imageDbStore)) delete imageDbStore[k]; }),
+	removeImage: vi.fn(async (key: string) => {
+		delete imageDbStore[key];
+	}),
+	removeImages: vi.fn(async (keys: string[]) => {
+		for (const k of keys) delete imageDbStore[k];
+	}),
+	clearAll: vi.fn(async () => {
+		for (const k of Object.keys(imageDbStore)) delete imageDbStore[k];
+	}),
 	getAllKeys: vi.fn(async () => Object.keys(imageDbStore))
 }));
 
@@ -151,7 +159,11 @@ describe('Change Store', () => {
 			const oldData = { id: 'test', name: 'Original' };
 
 			changeStore.trackUpdate(entity, oldData, { id: 'test', name: 'First Edit' });
-			changeStore.trackUpdate(entity, { id: 'test', name: 'First Edit' }, { id: 'test', name: 'Second Edit' });
+			changeStore.trackUpdate(
+				entity,
+				{ id: 'test', name: 'First Edit' },
+				{ id: 'test', name: 'Second Edit' }
+			);
 
 			const change = getChangeAt('brands/test');
 			expect(change!.originalData).toEqual(oldData);
@@ -230,7 +242,11 @@ describe('Change Store', () => {
 			changeStore.trackUpdate(entity, original, { id: 'test', name: 'Changed' });
 			expect(getChangeAt('brands/test')).toBeDefined();
 
-			changeStore.trackUpdate(entity, { id: 'test', name: 'Changed' }, { id: 'test', name: 'Original' });
+			changeStore.trackUpdate(
+				entity,
+				{ id: 'test', name: 'Changed' },
+				{ id: 'test', name: 'Original' }
+			);
 			expect(getChangeAt('brands/test')).toBeUndefined();
 		});
 
@@ -282,14 +298,28 @@ describe('Change Store', () => {
 
 	describe('storeImage', () => {
 		it('should store image data in IndexedDB', async () => {
-			await changeStore.storeImage('img-1', 'brands/test', 'logo', 'logo.png', 'image/png', 'base64data');
+			await changeStore.storeImage(
+				'img-1',
+				'brands/test',
+				'logo',
+				'logo.png',
+				'image/png',
+				'base64data'
+			);
 
-			const { setImage } = await import('$lib/services/imageDb');
+			const { setImage } = await import('#lib/services/imageDb.ts');
 			expect(setImage).toHaveBeenCalledWith('ofd_image_img-1', 'base64data');
 		});
 
 		it('should add image reference to change set', async () => {
-			await changeStore.storeImage('img-1', 'brands/test', 'logo', 'logo.png', 'image/png', 'base64data');
+			await changeStore.storeImage(
+				'img-1',
+				'brands/test',
+				'logo',
+				'logo.png',
+				'image/png',
+				'base64data'
+			);
 
 			const state = get(changeStore);
 			expect(state.images['img-1']).toBeDefined();
@@ -300,7 +330,14 @@ describe('Change Store', () => {
 
 	describe('getImage', () => {
 		it('should retrieve image data', async () => {
-			await changeStore.storeImage('img-1', 'brands/test', 'logo', 'logo.png', 'image/png', 'storedData');
+			await changeStore.storeImage(
+				'img-1',
+				'brands/test',
+				'logo',
+				'logo.png',
+				'image/png',
+				'storedData'
+			);
 
 			const result = await changeStore.getImage('img-1');
 			expect(result).toBe('storedData');
@@ -353,7 +390,7 @@ describe('Change Store', () => {
 
 			changeStore.clear();
 
-			const { clearAll } = await import('$lib/services/imageDb');
+			const { clearAll } = await import('#lib/services/imageDb.ts');
 			expect(clearAll).toHaveBeenCalled();
 		});
 
@@ -387,7 +424,14 @@ describe('Change Store', () => {
 		});
 
 		it('should embed image data', async () => {
-			await changeStore.storeImage('img-1', 'brands/test', 'logo', 'logo.png', 'image/png', 'imageData');
+			await changeStore.storeImage(
+				'img-1',
+				'brands/test',
+				'logo',
+				'logo.png',
+				'image/png',
+				'imageData'
+			);
 
 			const result = await changeStore.exportChanges();
 
@@ -398,13 +442,19 @@ describe('Change Store', () => {
 
 	describe('getSummary', () => {
 		it('should count by operation type', () => {
-			changeStore.trackCreate({ type: 'brand', id: 'b1', path: 'brands/b1' }, { id: 'b1', name: 'Brand 1' });
+			changeStore.trackCreate(
+				{ type: 'brand', id: 'b1', path: 'brands/b1' },
+				{ id: 'b1', name: 'Brand 1' }
+			);
 			changeStore.trackUpdate(
 				{ type: 'brand', id: 'b2', path: 'brands/b2' },
 				{ id: 'b2', name: 'Old' },
 				{ id: 'b2', name: 'New' }
 			);
-			changeStore.trackDelete({ type: 'brand', id: 'b3', path: 'brands/b3' }, { id: 'b3', name: 'Deleted' });
+			changeStore.trackDelete(
+				{ type: 'brand', id: 'b3', path: 'brands/b3' },
+				{ id: 'b3', name: 'Deleted' }
+			);
 
 			const summary = changeStore.getSummary();
 
@@ -416,7 +466,14 @@ describe('Change Store', () => {
 
 		it('should count images', async () => {
 			await changeStore.storeImage('img-1', 'brands/test', 'logo', 'logo.png', 'image/png', 'data');
-			await changeStore.storeImage('img-2', 'brands/test2', 'logo', 'logo.png', 'image/png', 'data');
+			await changeStore.storeImage(
+				'img-2',
+				'brands/test2',
+				'logo',
+				'logo.png',
+				'image/png',
+				'data'
+			);
 
 			const summary = changeStore.getSummary();
 
@@ -428,7 +485,10 @@ describe('Change Store', () => {
 		it('changeCount should reflect number of changes', () => {
 			expect(get(changeCount)).toBe(0);
 
-			changeStore.trackCreate({ type: 'brand' as const, id: 'test', path: 'brands/test' }, { id: 'test', name: 'Test' });
+			changeStore.trackCreate(
+				{ type: 'brand' as const, id: 'test', path: 'brands/test' },
+				{ id: 'test', name: 'Test' }
+			);
 
 			expect(get(changeCount)).toBe(1);
 		});
@@ -436,7 +496,10 @@ describe('Change Store', () => {
 		it('hasChanges should be true when changes exist', () => {
 			expect(get(hasChanges)).toBe(false);
 
-			changeStore.trackCreate({ type: 'brand' as const, id: 'test', path: 'brands/test' }, { id: 'test', name: 'Test' });
+			changeStore.trackCreate(
+				{ type: 'brand' as const, id: 'test', path: 'brands/test' },
+				{ id: 'test', name: 'Test' }
+			);
 
 			expect(get(hasChanges)).toBe(true);
 		});
@@ -444,9 +507,15 @@ describe('Change Store', () => {
 		it('changesList should sort by timestamp descending', () => {
 			vi.useFakeTimers();
 
-			changeStore.trackCreate({ type: 'brand', id: 'first', path: 'brands/first' }, { id: 'first', name: 'First' });
+			changeStore.trackCreate(
+				{ type: 'brand', id: 'first', path: 'brands/first' },
+				{ id: 'first', name: 'First' }
+			);
 			vi.advanceTimersByTime(1000);
-			changeStore.trackCreate({ type: 'brand', id: 'second', path: 'brands/second' }, { id: 'second', name: 'Second' });
+			changeStore.trackCreate(
+				{ type: 'brand', id: 'second', path: 'brands/second' },
+				{ id: 'second', name: 'Second' }
+			);
 
 			const list = get(changesList);
 
@@ -459,7 +528,10 @@ describe('Change Store', () => {
 
 	describe('changes derived store', () => {
 		it('should provide get() for path lookup', () => {
-			changeStore.trackCreate({ type: 'brand' as const, id: 'test', path: 'brands/test' }, { id: 'test', name: 'Test' });
+			changeStore.trackCreate(
+				{ type: 'brand' as const, id: 'test', path: 'brands/test' },
+				{ id: 'test', name: 'Test' }
+			);
 
 			const $changes = get(changes);
 			expect($changes.get('brands/test')).toBeDefined();
@@ -468,7 +540,10 @@ describe('Change Store', () => {
 		});
 
 		it('should provide has() for existence check', () => {
-			changeStore.trackCreate({ type: 'brand' as const, id: 'test', path: 'brands/test' }, { id: 'test', name: 'Test' });
+			changeStore.trackCreate(
+				{ type: 'brand' as const, id: 'test', path: 'brands/test' },
+				{ id: 'test', name: 'Test' }
+			);
 
 			const $changes = get(changes);
 			expect($changes.has('brands/test')).toBe(true);
@@ -542,7 +617,11 @@ describe('findChangedProperties (via trackUpdate)', () => {
 	});
 
 	it('should recurse into nested objects', () => {
-		const entity = { type: 'filament' as const, id: 'test', path: 'brands/b/materials/PLA/filaments/test' };
+		const entity = {
+			type: 'filament' as const,
+			id: 'test',
+			path: 'brands/b/materials/PLA/filaments/test'
+		};
 		const oldData = { name: 'Test', settings: { temp: 200 } };
 		const newData = { name: 'Test', settings: { temp: 210 } };
 

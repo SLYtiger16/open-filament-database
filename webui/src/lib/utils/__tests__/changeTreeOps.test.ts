@@ -20,8 +20,8 @@ import {
 	moveImageReferences
 } from '../changeTreeOps';
 import { buildPath } from '../changePaths';
-import type { TreeChangeSet } from '$lib/types/changeTree';
-import type { EntityChange } from '$lib/types/changes';
+import type { TreeChangeSet } from '#lib/types/changeTree.ts';
+import type { EntityChange } from '#lib/types/changes.ts';
 
 function makeChange(path: string, operation: 'create' | 'update' | 'delete', data?: any): EntityChange {
 	const parts = path.split('/');

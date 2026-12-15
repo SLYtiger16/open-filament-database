@@ -19,15 +19,15 @@ const mocks = vi.hoisted(() => ({
 // throws outside a browser — mock it by specifier.
 vi.mock('$app/navigation', () => ({ goto: mocks.goto }));
 
-vi.mock('$lib/services/redirectService', () => ({
+vi.mock('#lib/services/redirectService.ts', () => ({
 	redirectAndDelete: mocks.redirectAndDelete
 }));
 
-vi.mock('$lib/services/entityService', () => ({
+vi.mock('#lib/services/entityService.ts', () => ({
 	isLocallyCreated: mocks.isLocallyCreated
 }));
 
-vi.mock('$lib/services/entityRegistry', () => ({
+vi.mock('#lib/services/entityRegistry.ts', () => ({
 	entityOps: {
 		brand: { label: 'Brand', cascadeWarning: 'brand cascade' },
 		material: { label: 'Material', cascadeWarning: 'material cascade' },

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Store } from '$lib/types/database';
-	import { Button } from '$lib/components/ui';
+	import type { Store } from '#lib/types/database.ts';
+	import { Button } from '#lib/components/ui/index.ts';
 	import PurchaseLinkCard from './PurchaseLinkCard.svelte';
 
 	interface PurchaseLinkWithId {
@@ -22,11 +22,19 @@
 		sharedWith?: (url: string) => string[];
 	}
 
-	let { links = $bindable([]), stores, sizeId, sizeIndex, onAddLink, onRemoveLink, sharedWith }: Props = $props();
+	let {
+		links = $bindable([]),
+		stores,
+		sizeId,
+		sizeIndex,
+		onAddLink,
+		onRemoveLink,
+		sharedWith
+	}: Props = $props();
 </script>
 
-<div class="border-t pt-2 mt-2">
-	<div class="flex items-center justify-between mb-2">
+<div class="mt-2 border-t pt-2">
+	<div class="mb-2 flex items-center justify-between">
 		<span class="text-xs font-medium text-muted-foreground">Purchase Links</span>
 		<Button
 			type="button"
@@ -53,6 +61,6 @@
 			/>
 		{/each}
 	{:else}
-		<p class="text-xs text-muted-foreground text-center py-2">No purchase links added.</p>
+		<p class="py-2 text-center text-xs text-muted-foreground">No purchase links added.</p>
 	{/if}
 </div>

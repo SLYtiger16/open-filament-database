@@ -1,14 +1,14 @@
-import type { Store, Brand, DatabaseIndex, Material, Filament, Variant } from '$lib/types/database';
-import type { EntityChange, EntityIdentifier, EntityType } from '$lib/types/changes';
-import type { TreeChangeSet } from '$lib/types/changeTree';
+import type { Store, Brand, DatabaseIndex, Material, Filament, Variant } from '#lib/types/database.ts';
+import type { EntityChange, EntityIdentifier, EntityType } from '#lib/types/changes.ts';
+import type { TreeChangeSet } from '#lib/types/changeTree.ts';
 import { get } from 'svelte/store';
-import { useChangeTracking } from '$lib/stores/environment';
-import { changeStore } from '$lib/stores/changes';
-import { submittedStore } from '$lib/stores/submitted';
-import { apiFetch, apiError } from '$lib/utils/api';
-import { parsePath } from '$lib/utils/changePaths';
-import { getDirectChildren } from '$lib/utils/changeTreeOps';
-import { generateSlug, generateMaterialType } from '$lib/services/entityService';
+import { useChangeTracking } from '#lib/stores/environment.ts';
+import { changeStore } from '#lib/stores/changes.ts';
+import { submittedStore } from '#lib/stores/submitted.ts';
+import { apiFetch, apiError } from '#lib/utils/api.ts';
+import { parsePath } from '#lib/utils/changePaths.ts';
+import { getDirectChildren } from '#lib/utils/changeTreeOps.ts';
+import { generateSlug, generateMaterialType } from '#lib/services/entityService.ts';
 
 /**
  * Service for indexing and managing the filament database

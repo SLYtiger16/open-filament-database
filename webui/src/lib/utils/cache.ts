@@ -2,8 +2,13 @@
  * Cache utility with TTL (Time-To-Live) support
  * Provides transparent caching for API responses with configurable expiration
  */
-
-import { env } from '$env/dynamic/public';
+import {
+	PUBLIC_CACHE_ENABLED,
+	PUBLIC_CACHE_TTL_DEFAULT,
+	PUBLIC_CACHE_TTL_SCHEMAS,
+	PUBLIC_CACHE_TTL_INDEX,
+	PUBLIC_CACHE_TTL_ENTITY
+} from '$app/env/public';
 
 export interface CacheEntry<T> {
 	data: T;
@@ -50,7 +55,7 @@ function envToMs(envVar: string | undefined, defaultMs: number): number {
  * Check if caching is enabled via environment variable
  */
 export function isCacheEnabled(): boolean {
-	return env.PUBLIC_CACHE_ENABLED !== 'false';
+	return PUBLIC_CACHE_ENABLED !== 'false';
 }
 
 /**
@@ -58,10 +63,10 @@ export function isCacheEnabled(): boolean {
  */
 export function getConfiguredTTL() {
 	return {
-		default: envToMs(env.PUBLIC_CACHE_TTL_DEFAULT, TTL.FIVE_MINUTES),
-		schemas: envToMs(env.PUBLIC_CACHE_TTL_SCHEMAS, TTL.ONE_DAY),
-		index: envToMs(env.PUBLIC_CACHE_TTL_INDEX, TTL.FIVE_MINUTES),
-		entity: envToMs(env.PUBLIC_CACHE_TTL_ENTITY, TTL.FIFTEEN_MINUTES)
+		default: envToMs(PUBLIC_CACHE_TTL_DEFAULT, TTL.FIVE_MINUTES),
+		schemas: envToMs(PUBLIC_CACHE_TTL_SCHEMAS, TTL.ONE_DAY),
+		index: envToMs(PUBLIC_CACHE_TTL_INDEX, TTL.FIVE_MINUTES),
+		entity: envToMs(PUBLIC_CACHE_TTL_ENTITY, TTL.FIFTEEN_MINUTES)
 	};
 }
 
@@ -165,7 +170,9 @@ class Cache {
 	/**
 	 * Get cache entry metadata (for debugging)
 	 */
-	getMetadata(key: string): { timestamp: number; ttl: number; expiresAt: number; remainingMs: number } | null {
+	getMetadata(
+		key: string
+	): { timestamp: number; ttl: number; expiresAt: number; remainingMs: number } | null {
 		const entry = this.store.get(key);
 		if (!entry) return null;
 
@@ -217,7 +224,7 @@ const API_CACHE_PATTERNS: Array<{ pattern: RegExp; type: 'schemas' | 'index' | '
 	{ pattern: /^\/api\/brands\/[^/]+$/, type: 'entity' },
 
 	// Nested resources (materials, filaments, variants)
-	{ pattern: /^\/api\/brands\/[^/]+\/materials/, type: 'entity' },
+	{ pattern: /^\/api\/brands\/[^/]+\/materials/, type: 'entity' }
 ];
 
 /**

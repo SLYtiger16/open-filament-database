@@ -32,14 +32,14 @@ const mocks = vi.hoisted(() => {
 	};
 });
 
-vi.mock('$lib/stores/environment', () => ({
+vi.mock('#lib/stores/environment.ts', () => ({
 	useChangeTracking: mocks.mockUseChangeTracking
 }));
 
 // Mock fetchEntitySchema to return minimal schemas (without supplementary keys).
 // IMPORTANT: schemas must be inlined into the factory — `vi.mock` is hoisted
 // above top-level `const` declarations, so external variables would be TDZ.
-vi.mock('$lib/services/schemaService', () => {
+vi.mock('#lib/services/schemaService.ts', () => {
 	const schemas: Record<string, any> = {
 		brand: { type: 'object', properties: { id: {}, name: {}, website: {}, logo: {} } },
 		// material: deliberately omits `materialType` and `id` (SUPPLEMENTARY_KEYS adds them)
@@ -63,7 +63,7 @@ vi.mock('$lib/services/schemaService', () => {
 });
 
 // IndexedDB image stub
-vi.mock('$lib/services/imageDb', () => ({
+vi.mock('#lib/services/imageDb.ts', () => ({
 	setImage: vi.fn(async () => {}),
 	getImage: vi.fn(async () => null),
 	removeImage: vi.fn(async () => {}),
@@ -129,9 +129,7 @@ describe('SUPPLEMENTARY_KEYS regression', () => {
 				id: 'red',
 				color_name: 'Red',
 				color_hex: 'FF0000',
-				sizes: [
-					{ diameter: 1.75, weight: 1000, empty_spool_weight: 250 }
-				]
+				sizes: [{ diameter: 1.75, weight: 1000, empty_spool_weight: 250 }]
 			};
 
 			changeStore.trackCreate(entity, data);

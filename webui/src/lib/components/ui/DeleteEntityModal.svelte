@@ -3,17 +3,17 @@
 	import Modal from './Modal.svelte';
 	import Button from './Button.svelte';
 	import SearchBar from './SearchBar.svelte';
-	import { loadSearchIndex, layerChanges, searchRecords } from '$lib/services/searchIndex';
+	import { loadSearchIndex, layerChanges, searchRecords } from '#lib/services/searchIndex.ts';
 	import {
 		loadVariantTargets,
 		type RedirectSource,
 		type RedirectTarget
-	} from '$lib/services/redirectService';
-	import { changesList } from '$lib/stores/changes';
-	import { submittedStore, submittedCount } from '$lib/stores/submitted';
-	import { useChangeTracking } from '$lib/stores/environment';
-	import type { SearchEntityType, SearchRecord } from '$lib/types/search';
-	import type { EntityPath } from '$lib/types/changeTree';
+	} from '#lib/services/redirectService.ts';
+	import { changesList } from '#lib/stores/changes.ts';
+	import { submittedStore, submittedCount } from '#lib/stores/submitted.ts';
+	import { useChangeTracking } from '#lib/stores/environment.ts';
+	import type { SearchEntityType, SearchRecord } from '#lib/types/search.ts';
+	import type { EntityPath } from '#lib/types/changeTree.ts';
 
 	interface Props {
 		show: boolean;

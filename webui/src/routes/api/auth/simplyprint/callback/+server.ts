@@ -1,8 +1,8 @@
 import { redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { env } from '$env/dynamic/public';
-import { env as privateEnv } from '$env/dynamic/private';
-import { exchangeSimplyPrintCode, setSimplyPrintToken } from '$lib/server/auth';
+import { PUBLIC_SIMPLYPRINT_CLIENT_ID } from '$app/env/public';
+import { SIMPLYPRINT_REDIRECT_URI, SIMPLYPRINT_CLIENT_SECRET } from '$app/env/private';
+import { exchangeSimplyPrintCode, setSimplyPrintToken } from '#lib/server/auth.ts';
 
 const STATE_COOKIE = 'ofd_sp_oauth_state';
 const VERIFIER_COOKIE = 'ofd_sp_oauth_verifier';
@@ -17,7 +17,10 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	cookies.delete(VERIFIER_COOKIE, { path: '/' });
 
 	if (!state || !storedState || state !== storedState) {
-		console.error('[SP OAuth] State mismatch:', { state, storedState: storedState ? '(present)' : '(missing)' });
+		console.error('[SP OAuth] State mismatch:', {
+			state,
+			storedState: storedState ? '(present)' : '(missing)'
+		});
 		throw redirect(302, '/?sp_auth_error=invalid_state');
 	}
 
@@ -31,23 +34,24 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		throw redirect(302, '/?sp_auth_error=invalid_state');
 	}
 
-	if (!env.PUBLIC_SIMPLYPRINT_CLIENT_ID) {
+	if (!PUBLIC_SIMPLYPRINT_CLIENT_ID) {
 		console.error('[SP OAuth] Missing client ID');
 		throw redirect(302, '/?sp_auth_error=not_configured');
 	}
 
-	const redirectUri =
-		privateEnv.SIMPLYPRINT_REDIRECT_URI || url.origin + '/api/auth/simplyprint/callback';
+	const redirectUri = SIMPLYPRINT_REDIRECT_URI || url.origin + '/api/auth/simplyprint/callback';
 
 	try {
 		console.log('[SP OAuth] Exchanging code, redirect_uri:', redirectUri);
+
 		const tokens = await exchangeSimplyPrintCode(
 			code,
-			env.PUBLIC_SIMPLYPRINT_CLIENT_ID,
+			PUBLIC_SIMPLYPRINT_CLIENT_ID,
 			redirectUri,
 			codeVerifier,
-			privateEnv.SIMPLYPRINT_CLIENT_SECRET
+			SIMPLYPRINT_CLIENT_SECRET
 		);
+
 		console.log('[SP OAuth] Token exchange successful');
 		setSimplyPrintToken(cookies, tokens.access_token);
 	} catch (error) {

@@ -55,7 +55,7 @@ vi.mock('node:child_process', () => {
 
 // IS_LOCAL toggle
 let isLocal = true;
-vi.mock('$lib/server/cloudProxy', () => ({
+vi.mock('#lib/server/cloudProxy.ts', () => ({
 	get IS_LOCAL() {
 		return isLocal;
 	}

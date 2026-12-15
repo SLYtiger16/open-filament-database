@@ -1,7 +1,11 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { SchemaForm, SlicerConfigPanel } from '$lib/components/forms';
-	import { FormSection, SustainabilityEditor, MechanicalEditor } from '$lib/components/form-fields';
+	import { SchemaForm, SlicerConfigPanel } from '#lib/components/forms/index.ts';
+	import {
+		FormSection,
+		SustainabilityEditor,
+		MechanicalEditor
+	} from '#lib/components/form-fields/index.ts';
 	import {
 		SLICER_KEYS,
 		initializeSlicerForm,
@@ -9,31 +13,31 @@
 		initializeSlicerEnabled,
 		initializeSlicerForms,
 		type SlicerKey
-	} from '$lib/config/slicerConfig';
-	import { fetchEntitySchema } from '$lib/services/schemaService';
-	import { removeIdFromSchema } from '$lib/utils/schemaUtils';
+	} from '#lib/config/slicerConfig.ts';
+	import { fetchEntitySchema } from '#lib/services/schemaService.ts';
+	import { removeIdFromSchema } from '#lib/utils/schemaUtils.ts';
 	import { initializeFormData, buildSubmitData } from './schemaFormUtils';
 	import type { SchemaFormConfig } from './schemaFormTypes';
-	import { FixHint } from '$lib/components/ui';
-	import { formDrafts } from '$lib/stores/formDrafts';
-	import { generateSlug } from '$lib/services/entityService';
-	import { useSettledField } from '$lib/utils/settledField.svelte';
-	import { looksLikeProductPage, stripTrackersDeep } from '$lib/utils/urlSanitizer';
-	import { pruneSustainability, type Entry, type JsonSchema } from '$lib/utils/sustainability';
-	import { pruneMechanical } from '$lib/utils/mechanical';
-	import type { Sustainability } from '$lib/types/database';
+	import { FixHint } from '#lib/components/ui/index.ts';
+	import { formDrafts } from '#lib/stores/formDrafts.ts';
+	import { generateSlug } from '#lib/services/entityService.ts';
+	import { useSettledField } from '#lib/utils/settledField.svelte.ts';
+	import { looksLikeProductPage, stripTrackersDeep } from '#lib/utils/urlSanitizer.ts';
+	import { pruneSustainability, type Entry, type JsonSchema } from '#lib/utils/sustainability.ts';
+	import { pruneMechanical } from '#lib/utils/mechanical.ts';
+	import type { Sustainability } from '#lib/types/database.ts';
 	import {
 		checkNameLeadingCase,
 		checkNameWhitespace,
 		checkPlaceholderEntries,
 		findDuplicateName,
 		findInvertedRanges
-	} from '$lib/utils/dataQuality';
-	import { loadSearchIndex, layerChanges } from '$lib/services/searchIndex';
-	import type { SearchRecord } from '$lib/types/search';
-	import { changesList } from '$lib/stores/changes';
-	import { submittedStore, submittedCount } from '$lib/stores/submitted';
-	import { useChangeTracking } from '$lib/stores/environment';
+	} from '#lib/utils/dataQuality.ts';
+	import { loadSearchIndex, layerChanges } from '#lib/services/searchIndex.ts';
+	import type { SearchRecord } from '#lib/types/search.ts';
+	import { changesList } from '#lib/stores/changes.ts';
+	import { submittedStore, submittedCount } from '#lib/stores/submitted.ts';
+	import { useChangeTracking } from '#lib/stores/environment.ts';
 
 	interface Props {
 		filament?: any;
@@ -170,7 +174,8 @@
 	};
 
 	// Tooltip for slicer settings section (not from schema since it's a custom section)
-	const SLICER_TOOLTIP = 'Configure slicer profiles and temperature overrides for different slicing software.';
+	const SLICER_TOOLTIP =
+		'Configure slicer profiles and temperature overrides for different slicing software.';
 
 	// Prepare schema - remove id field
 	let preparedSchema = $derived(schema ? removeIdFromSchema(schema) : null);
@@ -413,7 +418,13 @@
 	// Handle form submission
 	function handleSubmit(data: any) {
 		// Build submit data using generic utility
-		const submitData = buildSubmitData(preparedSchema, data, config.hiddenFields, undefined, config.transforms);
+		const submitData = buildSubmitData(
+			preparedSchema,
+			data,
+			config.hiddenFields,
+			undefined,
+			config.transforms
+		);
 
 		// Handle slicer settings separately (complex nested object)
 		const slicer_settings = buildSlicerSettings(slicerEnabled, slicerForms);
@@ -457,139 +468,135 @@
 </script>
 
 {#if !preparedSchema}
-	<div class="flex items-center justify-center h-32">
+	<div class="flex h-32 items-center justify-center">
 		<p class="text-muted-foreground">Loading form...</p>
 	</div>
 {:else}
-{#if nameWhitespace}
-	<FixHint
-		level="error"
-		fixLabel="Fix"
-		onFix={fixNameWhitespace}
-		fixTitle="Trim the name to “{nameWhitespace.suggestion}”"
-		class="mb-4"
-	>
-		The name {nameWhitespace.reason}. It will look identical to
-		<strong>{nameWhitespace.suggestion}</strong> everywhere but count as a different filament.
-	</FixHint>
-{/if}
-{#if nameLeadingCase}
-	<FixHint
-		fixLabel="Fix"
-		onFix={fixNameLeadingCase}
-		fixTitle="Rename to “{nameLeadingCase.suggestion}”"
-		class="mb-4"
-	>
-		Filament names are shown capitalised everywhere they appear. Rename to
-		<strong>{nameLeadingCase.suggestion}</strong>.
-	</FixHint>
-{/if}
-{#if nameDuplicate}
-	{@const dup = nameDuplicate.match}
-	{@const sameMaterial =
-		!!materialType && dup.materialType.toLowerCase() === materialType.toLowerCase()}
-	{@const where = dup.materialType || 'another material'}
-	<FixHint
-		level={sameMaterial && nameDuplicate.kind === 'exact' ? 'error' : 'warn'}
-		href={dup.href}
-		hrefLabel="Open it ↗"
-		class="mb-4"
-	>
-		{#if nameDuplicate.kind === 'word-order'}
-			This brand already has <strong>{dup.name}</strong>{sameMaterial
-				? ''
-				: ` under ${where}`} — the same words in a different order. These are almost
-			always the same product under two names.
-		{:else if sameMaterial}
-			This material already has a filament named <strong>{dup.name}</strong>. Add what is
-			different about this one as a colour variant of it, or give it a name that tells the two
-			apart.
-		{:else}
-			This brand already has a filament named <strong>{dup.name}</strong> under
-			<strong>{where}</strong>. A filament name should identify one product across the
-			whole brand — if this is that product, add the missing colours there instead of entering it
-			again here.
-		{/if}
-	</FixHint>
-{/if}
-{#if blankCertifications.length > 0}
-	<FixHint
-		level="error"
-		fixLabel={blankCertifications.length === 1 ? 'Remove it' : 'Remove them'}
-		onFix={fixBlankCertifications}
-		fixTitle="Drop the blank certification entries"
-		class="mb-4"
-	>
-		{blankCertifications.length === 1 ? 'A certification entry is' : 'Some certification entries are'}
-		blank. A blank entry reads downstream as a certification with no name — remove
-		{blankCertifications.length === 1 ? 'it' : 'them'}, or fill
-		{blankCertifications.length === 1 ? 'it' : 'them'} in.
-	</FixHint>
-{/if}
-{#if invertedRanges.length > 0}
-	<FixHint
-		level="error"
-		fixLabel="Swap"
-		onFix={fixInvertedRanges}
-		fixTitle="Swap each pair so the lower value comes first"
-		class="mb-4"
-	>
-		{#each invertedRanges as range, i (range.low)}
-			{i > 0 ? ' ' : ''}<code>{range.low}</code> ({range.lowValue}) is greater than
-			<code>{range.high}</code> ({range.highValue}).
-		{/each}
-		The values are probably swapped.
-	</FixHint>
-{/if}
-{#if sheetIssue}
-	<FixHint message={sheetIssue} class="mb-4" />
-{/if}
-{#if idDrift}
-	<FixHint class="mb-4">
-		This filament's folder id is <strong>{idDrift.currentId}</strong> but its name suggests
-		<strong>{idDrift.expected}</strong> — a stray token (likely a colour) is baked into the id.
-		Renaming the folder moves every colour variant, so fix it by recreating the filament with a
-		clean name or renaming the <code>{idDrift.currentId}</code> directory in a PR.
-	</FixHint>
-{/if}
-<SchemaForm
-	schema={preparedSchema}
-	bind:data={formData}
-	{config}
-	{saving}
-	submitLabel={filament?.id ? 'Update Filament' : 'Create Filament'}
-	submitDisabled={!canSubmit}
-	onSubmit={handleSubmit}
->
-	{#snippet afterFields()}
-		<FormSection
-			title="Slicer Settings"
-			tooltip={SLICER_TOOLTIP}
+	{#if nameWhitespace}
+		<FixHint
+			level="error"
+			fixLabel="Fix"
+			onFix={fixNameWhitespace}
+			fixTitle="Trim the name to “{nameWhitespace.suggestion}”"
+			class="mb-4"
 		>
-			<SlicerConfigPanel {slicerEnabled} {slicerForms} onToggle={toggleSlicer} togglesOnly />
-		</FormSection>
-		{#if sustainabilitySchema}
-			<FormSection title="Sustainability" tooltip={sustainabilitySchema.description}>
-				<SustainabilityEditor
-					bind:value={sustainability}
-					schema={sustainabilitySchema}
-					idPrefix="filament-sustainability"
-				/>
+			The name {nameWhitespace.reason}. It will look identical to
+			<strong>{nameWhitespace.suggestion}</strong> everywhere but count as a different filament.
+		</FixHint>
+	{/if}
+	{#if nameLeadingCase}
+		<FixHint
+			fixLabel="Fix"
+			onFix={fixNameLeadingCase}
+			fixTitle="Rename to “{nameLeadingCase.suggestion}”"
+			class="mb-4"
+		>
+			Filament names are shown capitalised everywhere they appear. Rename to
+			<strong>{nameLeadingCase.suggestion}</strong>.
+		</FixHint>
+	{/if}
+	{#if nameDuplicate}
+		{@const dup = nameDuplicate.match}
+		{@const sameMaterial =
+			!!materialType && dup.materialType.toLowerCase() === materialType.toLowerCase()}
+		{@const where = dup.materialType || 'another material'}
+		<FixHint
+			level={sameMaterial && nameDuplicate.kind === 'exact' ? 'error' : 'warn'}
+			href={dup.href}
+			hrefLabel="Open it ↗"
+			class="mb-4"
+		>
+			{#if nameDuplicate.kind === 'word-order'}
+				This brand already has <strong>{dup.name}</strong>{sameMaterial ? '' : ` under ${where}`} — the
+				same words in a different order. These are almost always the same product under two names.
+			{:else if sameMaterial}
+				This material already has a filament named <strong>{dup.name}</strong>. Add what is
+				different about this one as a colour variant of it, or give it a name that tells the two
+				apart.
+			{:else}
+				This brand already has a filament named <strong>{dup.name}</strong> under
+				<strong>{where}</strong>. A filament name should identify one product across the whole brand
+				— if this is that product, add the missing colours there instead of entering it again here.
+			{/if}
+		</FixHint>
+	{/if}
+	{#if blankCertifications.length > 0}
+		<FixHint
+			level="error"
+			fixLabel={blankCertifications.length === 1 ? 'Remove it' : 'Remove them'}
+			onFix={fixBlankCertifications}
+			fixTitle="Drop the blank certification entries"
+			class="mb-4"
+		>
+			{blankCertifications.length === 1
+				? 'A certification entry is'
+				: 'Some certification entries are'}
+			blank. A blank entry reads downstream as a certification with no name — remove
+			{blankCertifications.length === 1 ? 'it' : 'them'}, or fill
+			{blankCertifications.length === 1 ? 'it' : 'them'} in.
+		</FixHint>
+	{/if}
+	{#if invertedRanges.length > 0}
+		<FixHint
+			level="error"
+			fixLabel="Swap"
+			onFix={fixInvertedRanges}
+			fixTitle="Swap each pair so the lower value comes first"
+			class="mb-4"
+		>
+			{#each invertedRanges as range, i (range.low)}
+				{i > 0 ? ' ' : ''}<code>{range.low}</code> ({range.lowValue}) is greater than
+				<code>{range.high}</code> ({range.highValue}).
+			{/each}
+			The values are probably swapped.
+		</FixHint>
+	{/if}
+	{#if sheetIssue}
+		<FixHint message={sheetIssue} class="mb-4" />
+	{/if}
+	{#if idDrift}
+		<FixHint class="mb-4">
+			This filament's folder id is <strong>{idDrift.currentId}</strong> but its name suggests
+			<strong>{idDrift.expected}</strong> — a stray token (likely a colour) is baked into the id.
+			Renaming the folder moves every colour variant, so fix it by recreating the filament with a
+			clean name or renaming the <code>{idDrift.currentId}</code> directory in a PR.
+		</FixHint>
+	{/if}
+	<SchemaForm
+		schema={preparedSchema}
+		bind:data={formData}
+		{config}
+		{saving}
+		submitLabel={filament?.id ? 'Update Filament' : 'Create Filament'}
+		submitDisabled={!canSubmit}
+		onSubmit={handleSubmit}
+	>
+		{#snippet afterFields()}
+			<FormSection title="Slicer Settings" tooltip={SLICER_TOOLTIP}>
+				<SlicerConfigPanel {slicerEnabled} {slicerForms} onToggle={toggleSlicer} togglesOnly />
 			</FormSection>
-		{/if}
-		{#if mechanicalSchema}
-			<FormSection title="Mechanical Properties" tooltip={mechanicalSchema.description}>
-				<MechanicalEditor
-					bind:value={mechanical}
-					schema={mechanicalSchema}
-					idPrefix="filament-mechanical"
-				/>
-			</FormSection>
-		{/if}
-	{/snippet}
+			{#if sustainabilitySchema}
+				<FormSection title="Sustainability" tooltip={sustainabilitySchema.description}>
+					<SustainabilityEditor
+						bind:value={sustainability}
+						schema={sustainabilitySchema}
+						idPrefix="filament-sustainability"
+					/>
+				</FormSection>
+			{/if}
+			{#if mechanicalSchema}
+				<FormSection title="Mechanical Properties" tooltip={mechanicalSchema.description}>
+					<MechanicalEditor
+						bind:value={mechanical}
+						schema={mechanicalSchema}
+						idPrefix="filament-mechanical"
+					/>
+				</FormSection>
+			{/if}
+		{/snippet}
 
-	{#snippet rightColumnContent()}
-		<SlicerConfigPanel {slicerEnabled} {slicerForms} onToggle={toggleSlicer} panelOnly />
-	{/snippet}
-</SchemaForm>
+		{#snippet rightColumnContent()}
+			<SlicerConfigPanel {slicerEnabled} {slicerForms} onToggle={toggleSlicer} panelOnly />
+		{/snippet}
+	</SchemaForm>
 {/if}

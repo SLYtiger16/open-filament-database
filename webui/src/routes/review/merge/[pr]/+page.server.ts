@@ -9,8 +9,8 @@
 
 import { error, fail, redirect, type Cookies } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { env as privateEnv } from '$env/dynamic/private';
-import { getGitHubToken, getGitHubUser } from '$lib/server/auth';
+import { GITHUB_UPSTREAM_OWNER, GITHUB_UPSTREAM_REPO } from '$app/env/private';
+import { getGitHubToken, getGitHubUser } from '#lib/server/auth.ts';
 import {
 	MERGE_PERMISSIONS,
 	createIssueComment,
@@ -18,13 +18,14 @@ import {
 	getPullRequestForReview,
 	getRepoPermission,
 	mergePullRequest
-} from '$lib/server/github';
-import { LGTM_MESSAGE } from '$lib/config/reviewMessages';
+} from '#lib/server/github.ts';
+import { LGTM_MESSAGE } from '#lib/config/reviewMessages.ts';
 
 function upstream(): { owner: string; repo: string } {
-	const owner = privateEnv.GITHUB_UPSTREAM_OWNER;
-	const repo = privateEnv.GITHUB_UPSTREAM_REPO;
-	if (!owner || !repo) error(500, 'GITHUB_UPSTREAM_OWNER / GITHUB_UPSTREAM_REPO are not configured');
+	const owner = GITHUB_UPSTREAM_OWNER;
+	const repo = GITHUB_UPSTREAM_REPO;
+	if (!owner || !repo)
+		error(500, 'GITHUB_UPSTREAM_OWNER / GITHUB_UPSTREAM_REPO are not configured');
 	return { owner, repo };
 }
 
@@ -81,7 +82,7 @@ export const actions: Actions = {
 		const { owner, repo } = upstream();
 		const pr = await getPullRequestForReview(token, owner, repo, number);
 		if (!pr) return fail(404, { error: `Pull request #${number} not found.` });
-		if (pr.merged) redirect(303, pr.html_url);
+		if (pr.merged) redirect(303, pr.html_url, { external: ['https://github.com'] });
 		if (pr.state !== 'open') return fail(409, { error: 'This pull request is closed.' });
 		if (pr.draft) return fail(409, { error: 'This pull request is still a draft.' });
 		if (pr.head_sha !== sha) {
@@ -112,6 +113,6 @@ export const actions: Actions = {
 			});
 		}
 
-		redirect(303, pr.html_url);
+		redirect(303, pr.html_url, { external: ['https://github.com'] });
 	}
 };

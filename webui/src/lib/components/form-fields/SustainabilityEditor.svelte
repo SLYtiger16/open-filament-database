@@ -6,10 +6,10 @@
 	 * must contain the number as written. Offsets, "carbon neutral" and other generic
 	 * green claims are never stored (see docs/manual.md).
 	 */
-	import type { Sustainability } from '$lib/types/database';
-	import { Button } from '$lib/components/ui';
-	import { TrashIcon, PlusIcon } from '$lib/components/icons';
-	import { CARD_CLASSES, CARD_HEADER_CLASSES, DOT_INDICATOR } from '$lib/styles/formStyles';
+	import type { Sustainability } from '#lib/types/database.ts';
+	import { Button } from '#lib/components/ui/index.ts';
+	import { TrashIcon, PlusIcon } from '#lib/components/icons/index.ts';
+	import { CARD_CLASSES, CARD_HEADER_CLASSES, DOT_INDICATOR } from '#lib/styles/formStyles.ts';
 	import SourcedEntryFields from './SourcedEntryFields.svelte';
 	import {
 		OBJECT_SECTIONS,
@@ -20,7 +20,7 @@
 		type Entry,
 		type JsonSchema,
 		type SustainabilitySection
-	} from '$lib/utils/sustainability';
+	} from '#lib/utils/sustainability.ts';
 
 	interface Props {
 		value: Sustainability;

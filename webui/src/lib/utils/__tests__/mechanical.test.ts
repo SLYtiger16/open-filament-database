@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { MechanicalProperty } from '$lib/types/database';
+import type { MechanicalProperty } from '#lib/types/database.ts';
 import {
 	formatMechanicalValue,
 	groupMechanical,

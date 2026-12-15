@@ -26,24 +26,24 @@ const mocks = vi.hoisted(() => ({
 	checkRateLimit: vi.fn((): { allowed: boolean; retryAfterMs?: number } => ({ allowed: true }))
 }));
 
-vi.mock('$lib/server/anonBot', () => ({
+vi.mock('#lib/server/anonBot.ts', () => ({
 	isAnonBotEnabled: mocks.isAnonBotEnabled,
 	createAnonPR: mocks.createAnonPR,
 	amendAnonPR: mocks.amendAnonPR
 }));
-vi.mock('$lib/server/cloudValidator', () => ({
+vi.mock('#lib/server/cloudValidator.ts', () => ({
 	runCloudValidation: mocks.runCloudValidation
 }));
-vi.mock('$lib/server/webhooks', () => ({ sendWebhook: mocks.sendWebhook }));
-vi.mock('$lib/server/submissionStore', () => ({
+vi.mock('#lib/server/webhooks.ts', () => ({ sendWebhook: mocks.sendWebhook }));
+vi.mock('#lib/server/submissionStore.ts', () => ({
 	trackSubmission: mocks.trackSubmission,
 	getSubmission: mocks.getSubmission
 }));
-vi.mock('$lib/server/auth', () => ({
+vi.mock('#lib/server/auth.ts', () => ({
 	getSimplyPrintToken: mocks.getSimplyPrintToken,
 	getSimplyPrintUser: mocks.getSimplyPrintUser
 }));
-vi.mock('$lib/server/rateLimit', () => ({ checkRateLimit: mocks.checkRateLimit }));
+vi.mock('#lib/server/rateLimit.ts', () => ({ checkRateLimit: mocks.checkRateLimit }));
 
 vi.mock('@sveltejs/kit', () => ({
 	json: (data: any, init?: { status?: number; headers?: any }) => ({

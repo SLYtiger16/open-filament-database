@@ -8,7 +8,7 @@
  * @example
  * ```svelte
  * <script>
- *   import { useClickOutside } from '$lib/hooks/useClickOutside';
+ *   import { useClickOutside } from '#lib/hooks/useClickOutside.ts';
  *
  *   let containerRef = $state<HTMLDivElement | null>(null);
  *   let dropdownRef = $state<HTMLDivElement | null>(null);

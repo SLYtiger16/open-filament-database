@@ -35,11 +35,11 @@ const mocks = vi.hoisted(() => ({
 	explainEmptyTree: vi.fn(() => 'No changes to submit.')
 }));
 
-vi.mock('$lib/server/auth', () => ({
+vi.mock('#lib/server/auth.ts', () => ({
 	getGitHubToken: mocks.getGitHubToken,
 	getGitHubUser: mocks.getGitHubUser
 }));
-vi.mock('$lib/server/github', () => ({
+vi.mock('#lib/server/github.ts', () => ({
 	forkRepo: mocks.forkRepo,
 	getLatestCommitSha: mocks.getLatestCommitSha,
 	getCommitTreeSha: mocks.getCommitTreeSha,
@@ -49,7 +49,7 @@ vi.mock('$lib/server/github', () => ({
 	updateRef: mocks.updateRef,
 	createPullRequest: mocks.createPullRequest
 }));
-vi.mock('$lib/server/prBuilder', () => ({
+vi.mock('#lib/server/prBuilder.ts', () => ({
 	buildTreeItems: mocks.buildTreeItems,
 	buildChangesSummary: mocks.buildChangesSummary,
 	explainEmptyTree: mocks.explainEmptyTree

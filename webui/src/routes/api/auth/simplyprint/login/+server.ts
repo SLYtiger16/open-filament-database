@@ -1,9 +1,9 @@
 import { redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { env } from '$env/dynamic/public';
-import { env as privateEnv } from '$env/dynamic/private';
-import { dev } from '$app/environment';
-import { SP_AUTHORIZE_URL } from '$lib/server/auth';
+import { PUBLIC_SIMPLYPRINT_CLIENT_ID } from '$app/env/public';
+import { SIMPLYPRINT_REDIRECT_URI } from '$app/env/private';
+import { dev } from '$app/env';
+import { SP_AUTHORIZE_URL } from '#lib/server/auth.ts';
 import crypto from 'crypto';
 
 const STATE_COOKIE = 'ofd_sp_oauth_state';
@@ -13,7 +13,7 @@ const base64url = (buf: Buffer) =>
 	buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 export const GET: RequestHandler = async ({ url, cookies }) => {
-	if (!env.PUBLIC_SIMPLYPRINT_CLIENT_ID) {
+	if (!PUBLIC_SIMPLYPRINT_CLIENT_ID) {
 		return new Response('SimplyPrint OAuth not configured', { status: 500 });
 	}
 
@@ -34,10 +34,10 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	cookies.set(STATE_COOKIE, state, cookieOpts);
 	cookies.set(VERIFIER_COOKIE, codeVerifier, cookieOpts);
 
-	const redirectUri =
-		privateEnv.SIMPLYPRINT_REDIRECT_URI || url.origin + '/api/auth/simplyprint/callback';
+	const redirectUri = SIMPLYPRINT_REDIRECT_URI || url.origin + '/api/auth/simplyprint/callback';
+
 	const params = new URLSearchParams({
-		client_id: env.PUBLIC_SIMPLYPRINT_CLIENT_ID,
+		client_id: PUBLIC_SIMPLYPRINT_CLIENT_ID,
 		redirect_uri: redirectUri,
 		response_type: 'code',
 		scope: 'user.read',
@@ -46,5 +46,5 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		code_challenge_method: 'S256'
 	});
 
-	throw redirect(302, `${SP_AUTHORIZE_URL}?${params}`);
+	throw redirect(302, `${SP_AUTHORIZE_URL}?${params}`, { external: [new URL(SP_AUTHORIZE_URL).origin] });
 };

@@ -1,4 +1,4 @@
-import { activeJobs } from '$lib/server/jobManager';
+import { activeJobs } from '#lib/server/jobManager.ts';
 
 export async function GET({ params }) {
 	const { jobId } = params;

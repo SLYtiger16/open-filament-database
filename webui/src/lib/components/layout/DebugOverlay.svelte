@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { debugLog, debugEnabled, type LogEntry } from '$lib/stores/debugLog';
+	import { debugLog, debugEnabled, type LogEntry } from '#lib/stores/debugLog.ts';
 
 	let open = $state(false);
 	let filter: LogEntry['level'] | 'all' = $state('all');

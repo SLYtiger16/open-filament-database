@@ -1,14 +1,14 @@
-import type { EntityChange } from '$lib/types/changes';
+import type { EntityChange } from '#lib/types/changes.ts';
 import type {
 	SearchRecord,
 	SearchEntityType,
 	SearchResult,
 	SearchIndexFile,
 	GtinIndexFile
-} from '$lib/types/search';
-import { apiFetch, apiError } from '$lib/utils/api';
-import { normalizeGtin, looksLikeBarcode } from '$lib/utils/gtin';
-import { parsePath } from '$lib/utils/changePaths';
+} from '#lib/types/search.ts';
+import { apiFetch, apiError } from '#lib/utils/api.ts';
+import { normalizeGtin, looksLikeBarcode } from '#lib/utils/gtin.ts';
+import { parsePath } from '#lib/utils/changePaths.ts';
 
 /**
  * Global search service.

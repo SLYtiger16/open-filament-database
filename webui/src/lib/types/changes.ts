@@ -3,7 +3,7 @@
  * Changes are stored in localStorage and layered over the base data from the API
  */
 
-import { SCHEMA_NAMES } from '$lib/services/schemaService';
+import { SCHEMA_NAMES } from '#lib/services/schemaService.ts';
 
 /**
  * Entity types derived from the schema service's SCHEMA_NAMES registry.
@@ -118,7 +118,7 @@ export interface SubmittedEntry {
 	status?: SubmissionStatus;
 	/**
 	 * When the PR merged. A merged entry stays in the overlay until the nightly dataset
-	 * rebuild has plausibly published it (see `$lib/config/datasetSchedule.ts`) — otherwise
+	 * rebuild has plausibly published it (see `#lib/config/datasetSchedule.ts`) — otherwise
 	 * the contributor's own work disappears from their view and they re-submit it.
 	 */
 	mergedAt?: string;

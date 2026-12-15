@@ -1,5 +1,5 @@
-import type { EntityChange, ChangeOperation } from '$lib/types/changes';
-import type { submittedStore as SubmittedStoreType } from '$lib/stores/submitted';
+import type { EntityChange, ChangeOperation } from '#lib/types/changes.ts';
+import type { submittedStore as SubmittedStoreType } from '#lib/stores/submitted.ts';
 
 /**
  * Interface matching the shape of the $changes derived store.

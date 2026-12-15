@@ -9,9 +9,9 @@
  * field removal. Never add manual `delete` statements here.
  */
 
-import { db } from '$lib/services/database';
-import { prepareEntityData } from '$lib/services/clipboardService';
-import type { Material, Filament, Variant } from '$lib/types/database';
+import { db } from '#lib/services/database.ts';
+import { prepareEntityData } from '#lib/services/clipboardService.ts';
+import type { Material, Filament, Variant } from '#lib/types/database.ts';
 
 /**
  * Strip identity fields and internal metadata from an entity for creation.

@@ -9,8 +9,8 @@
 	 *
 	 * Renders nothing when the path is not in an open submission.
 	 */
-	import { submittedStore } from '$lib/stores/submitted';
-	import { FixHint } from '$lib/components/ui';
+	import { submittedStore } from '#lib/stores/submitted.ts';
+	import { FixHint } from '#lib/components/ui/index.ts';
 
 	interface Props {
 		/** Entity path whose submission state to report, e.g. the parent filament's. */
@@ -34,7 +34,7 @@
 {#if entry}
 	<FixHint level="info" href={entry.prUrl} hrefLabel="View #{entry.prNumber} ↗" class="mb-4">
 		This {label} is in review as part of submission
-		<strong>#{entry.prNumber}</strong>. When you submit, these changes can be added to it
-		instead of opening a second pull request.
+		<strong>#{entry.prNumber}</strong>. When you submit, these changes can be added to it instead of
+		opening a second pull request.
 	</FixHint>
 {/if}

@@ -29,7 +29,7 @@ const envMocks = vi.hoisted(() => {
 	};
 });
 
-vi.mock('$lib/stores/environment', () => ({
+vi.mock('#lib/stores/environment.ts', () => ({
 	isLocalMode: envMocks.mockIsLocalMode,
 	isCloudMode: envMocks.mockIsCloudMode,
 	apiBaseUrl: envMocks.mockApiBaseUrl
@@ -44,7 +44,7 @@ const cacheMocks = vi.hoisted(() => ({
 	mockCacheClear: vi.fn()
 }));
 
-vi.mock('$lib/utils/cache', () => ({
+vi.mock('#lib/utils/cache.ts', () => ({
 	apiCache: {
 		get: (...args: any[]) => cacheMocks.mockCacheGet(...args),
 		set: (...args: any[]) => cacheMocks.mockCacheSet(...args),

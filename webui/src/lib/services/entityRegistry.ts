@@ -10,10 +10,10 @@
  * carry the rename detection in `_saveEntity`.
  */
 
-import { db } from '$lib/services/database';
-import { parsePath } from '$lib/utils/changePaths';
-import type { EntityPath } from '$lib/types/changeTree';
-import type { Brand, Filament, Material, Store, Variant } from '$lib/types/database';
+import { db } from '#lib/services/database.ts';
+import { parsePath } from '#lib/utils/changePaths.ts';
+import type { EntityPath } from '#lib/types/changeTree.ts';
+import type { Brand, Filament, Material, Store, Variant } from '#lib/types/database.ts';
 
 /** Any entity carrying the canonical-UUID redirect fields. */
 export interface Redirectable {

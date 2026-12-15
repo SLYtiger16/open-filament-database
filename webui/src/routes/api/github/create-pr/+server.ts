@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getGitHubToken, getGitHubUser } from '$lib/server/auth';
-import { env as privateEnv } from '$env/dynamic/private';
+import { getGitHubToken, getGitHubUser } from '#lib/server/auth.ts';
+import { GITHUB_UPSTREAM_OWNER, GITHUB_UPSTREAM_REPO } from '$app/env/private';
 import {
 	forkRepo,
 	getLatestCommitSha,
@@ -11,8 +11,8 @@ import {
 	createCommit,
 	updateRef,
 	createPullRequest
-} from '$lib/server/github';
-import { buildTreeItems, buildChangesSummary, explainEmptyTree } from '$lib/server/prBuilder';
+} from '#lib/server/github.ts';
+import { buildTreeItems, buildChangesSummary, explainEmptyTree } from '#lib/server/prBuilder.ts';
 
 export const POST: RequestHandler = async ({ request, cookies }) => {
 	const token = getGitHubToken(cookies);
@@ -20,7 +20,7 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 		return json({ error: 'Not authenticated. Please login to GitHub first.' }, { status: 401 });
 	}
 
-	if (!privateEnv.GITHUB_UPSTREAM_OWNER || !privateEnv.GITHUB_UPSTREAM_REPO) {
+	if (!GITHUB_UPSTREAM_OWNER || !GITHUB_UPSTREAM_REPO) {
 		return json({ error: 'GitHub upstream repository not configured' }, { status: 500 });
 	}
 
@@ -35,12 +35,23 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 		const user = await getGitHubUser(token);
 
 		// Fork the repo (idempotent)
-		const fork = await forkRepo(token, privateEnv.GITHUB_UPSTREAM_OWNER, privateEnv.GITHUB_UPSTREAM_REPO);
+		const fork = await forkRepo(token, GITHUB_UPSTREAM_OWNER, GITHUB_UPSTREAM_REPO);
 
 		// Get latest commit SHA from UPSTREAM (not fork) so the PR branch
 		// is based on a clean upstream commit without fork merge noise.
-		const latestSha = await getLatestCommitSha(token, privateEnv.GITHUB_UPSTREAM_OWNER, privateEnv.GITHUB_UPSTREAM_REPO, 'main');
-		const baseTreeSha = await getCommitTreeSha(token, privateEnv.GITHUB_UPSTREAM_OWNER, privateEnv.GITHUB_UPSTREAM_REPO, latestSha);
+		const latestSha = await getLatestCommitSha(
+			token,
+			GITHUB_UPSTREAM_OWNER,
+			GITHUB_UPSTREAM_REPO,
+			'main'
+		);
+
+		const baseTreeSha = await getCommitTreeSha(
+			token,
+			GITHUB_UPSTREAM_OWNER,
+			GITHUB_UPSTREAM_REPO,
+			latestSha
+		);
 
 		// Create branch on fork
 		const branchName = `ofd-changes-${Date.now()}`;
@@ -60,10 +71,19 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 		}
 
 		// Build tree items using shared logic
-		const { treeItems, skippedPaths = [], noopDeletes = [] } = await buildTreeItems(
-			token, fork.owner, fork.repo, baseTreeSha,
-			privateEnv.GITHUB_UPSTREAM_OWNER, privateEnv.GITHUB_UPSTREAM_REPO,
-			changes, images
+		const {
+			treeItems,
+			skippedPaths = [],
+			noopDeletes = []
+		} = await buildTreeItems(
+			token,
+			fork.owner,
+			fork.repo,
+			baseTreeSha,
+			GITHUB_UPSTREAM_OWNER,
+			GITHUB_UPSTREAM_REPO,
+			changes,
+			images
 		);
 
 		if (treeItems.length === 0) {
@@ -104,8 +124,8 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 		// Create PR
 		const pr = await createPullRequest(
 			token,
-			privateEnv.GITHUB_UPSTREAM_OWNER,
-			privateEnv.GITHUB_UPSTREAM_REPO,
+			GITHUB_UPSTREAM_OWNER,
+			GITHUB_UPSTREAM_REPO,
 			`${fork.owner}:${branchName}`,
 			'main',
 			prTitle,
@@ -117,7 +137,8 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 			prUrl: pr.html_url,
 			prNumber: pr.number,
 			skippedPaths: skippedPaths.length > 0 ? skippedPaths : undefined,
-			noopDeletes: noopDeletes.length > 0 ? noopDeletes.map((d) => d.description || d.path) : undefined
+			noopDeletes:
+				noopDeletes.length > 0 ? noopDeletes.map((d) => d.description || d.path) : undefined
 		});
 	} catch (error: any) {
 		console.error('PR creation error:', error);

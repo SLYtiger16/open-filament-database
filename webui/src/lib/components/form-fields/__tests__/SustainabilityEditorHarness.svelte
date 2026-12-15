@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Sustainability } from '$lib/types/database';
-	import type { JsonSchema } from '$lib/utils/sustainability';
+	import type { Sustainability } from '#lib/types/database.ts';
+	import type { JsonSchema } from '#lib/utils/sustainability.ts';
 	import SustainabilityEditor from '../SustainabilityEditor.svelte';
 
 	let { schema, initial = {} }: { schema: JsonSchema; initial?: Sustainability } = $props();

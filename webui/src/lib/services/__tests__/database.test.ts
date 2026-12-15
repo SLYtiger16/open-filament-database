@@ -85,11 +85,11 @@ const mocks = vi.hoisted(() => {
 	};
 });
 
-vi.mock('$lib/stores/environment', () => ({
+vi.mock('#lib/stores/environment.ts', () => ({
 	useChangeTracking: mocks.mockUseChangeTracking
 }));
 
-vi.mock('$lib/stores/changes', () => ({
+vi.mock('#lib/stores/changes.ts', () => ({
 	changeStore: {
 		subscribe: (fn: (value: any) => void) => mocks.mockChangeStore.subscribe(fn),
 		trackCreate: mocks.mockTrackCreate,
@@ -98,7 +98,7 @@ vi.mock('$lib/stores/changes', () => ({
 	}
 }));
 
-vi.mock('$lib/utils/api', () => ({
+vi.mock('#lib/utils/api.ts', () => ({
 	apiFetch: (...args: any[]) => mocks.mockApiFetch(...args)
 }));
 

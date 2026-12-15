@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Button, MessageBanner } from '$lib/components/ui';
+	import { Button, MessageBanner } from '#lib/components/ui/index.ts';
 
 	let { data, form } = $props();
 	let submitting = $state(false);
@@ -57,15 +57,24 @@
 			<MessageBanner type="info" message="This pull request is still a draft." />
 		{:else}
 			{#each checks.blocking as gate}
-				<div class="mb-4 rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
-					<strong>{gate.context}</strong> is {gate.state}{gate.description ? `: ${gate.description}` : ''}.
+				<div
+					class="mb-4 rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive"
+				>
+					<strong>{gate.context}</strong> is {gate.state}{gate.description
+						? `: ${gate.description}`
+						: ''}.
 					{#if gate.url}
-						<a href={gate.url} target="_blank" rel="noopener noreferrer" class="underline">Details</a>
+						<a href={gate.url} target="_blank" rel="noopener noreferrer" class="underline"
+							>Details</a
+						>
 					{/if}
 				</div>
 			{/each}
 			{#if pr.mergeable === false}
-				<MessageBanner type="error" message="GitHub reports conflicts ({pr.mergeable_state}); the merge will likely be refused." />
+				<MessageBanner
+					type="error"
+					message="GitHub reports conflicts ({pr.mergeable_state}); the merge will likely be refused."
+				/>
 			{/if}
 			<form
 				method="POST"
@@ -86,14 +95,14 @@
 					id="message"
 					name="message"
 					rows="3"
-					class="mb-4 w-full rounded-md border bg-background p-3 text-sm"
-				>{data.message}</textarea>
+					class="mb-4 w-full rounded-md border bg-background p-3 text-sm">{data.message}</textarea
+				>
 				<Button type="submit" disabled={submitting || checks.blocking.length > 0}>
 					{submitting ? 'Merging…' : 'LGTM & merge'}
 				</Button>
 				<p class="mt-2 text-xs text-muted-foreground">
-					Merges commit {pr.head_sha.slice(0, 7)} only. If anything is pushed after this
-					page loaded, the merge is refused.
+					Merges commit {pr.head_sha.slice(0, 7)} only. If anything is pushed after this page loaded,
+					the merge is refused.
 				</p>
 			</form>
 		{/if}

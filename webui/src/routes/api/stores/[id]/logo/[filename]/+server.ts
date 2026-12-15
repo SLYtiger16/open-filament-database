@@ -1,11 +1,11 @@
 import type { RequestHandler } from './$types';
-import { env } from '$env/dynamic/public';
-import { readLogo } from '$lib/server/logoHandler';
-import { proxyLogoToCloud } from '$lib/server/cloudProxy';
-import { STORES_DIR, normalizeStoreId } from '$lib/server/entityConfig';
+import { PUBLIC_APP_MODE } from '$app/env/public';
+import { readLogo } from '#lib/server/logoHandler.ts';
+import { proxyLogoToCloud } from '#lib/server/cloudProxy.ts';
+import { STORES_DIR, normalizeStoreId } from '#lib/server/entityConfig.ts';
 
 export const GET: RequestHandler = async ({ params }) => {
-	if (env.PUBLIC_APP_MODE === 'cloud') {
+	if (PUBLIC_APP_MODE === 'cloud') {
 		return proxyLogoToCloud('store', params.filename);
 	}
 

@@ -1,12 +1,15 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Logo from './Logo.svelte';
-	import { ContextMenu } from '$lib/components/ui';
-	import type { ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';
-	import DropdownMenu from '$lib/components/ui/DropdownMenu.svelte';
-	import type { DropdownItem } from '$lib/components/ui/DropdownMenu.svelte';
-	import { hasCompatibleClipboard, type ClipboardEntityType } from '$lib/services/clipboardService';
-	import { colorSwatchStyle, formatColorHex, type ColorHexValue } from '$lib/utils/colorHex';
+	import { ContextMenu } from '#lib/components/ui/index.ts';
+	import type { ContextMenuItem } from '#lib/components/ui/ContextMenu.svelte';
+	import DropdownMenu from '#lib/components/ui/DropdownMenu.svelte';
+	import type { DropdownItem } from '#lib/components/ui/DropdownMenu.svelte';
+	import {
+		hasCompatibleClipboard,
+		type ClipboardEntityType
+	} from '#lib/services/clipboardService.ts';
+	import { colorSwatchStyle, formatColorHex, type ColorHexValue } from '#lib/utils/colorHex.ts';
 	import { goto } from '$app/navigation';
 
 	interface Field {
@@ -199,7 +202,7 @@
 		{#if colorHex}
 			<!-- Color swatch for variants (banded when the variant has several colors) -->
 			<div
-				class="w-8 h-8 rounded-full border-2 border-border shrink-0"
+				class="h-8 w-8 shrink-0 rounded-full border-2 border-border"
 				style={colorSwatchStyle(colorHex)}
 				title={formatColorHex(colorHex)}
 			></div>
@@ -207,19 +210,37 @@
 			<!-- Logo for brands/stores -->
 			<Logo src={logo} alt={displayName} type={logoType} id={logoEntityId ?? displayId} size="md" />
 		{/if}
-		<div class="flex-1 min-w-0">
+		<div class="min-w-0 flex-1">
 			<div class="flex items-center gap-2">
-				<h3 class="font-semibold text-lg truncate">{displayName}</h3>
+				<h3 class="truncate text-lg font-semibold">{displayName}</h3>
 				{#if hasLocalChanges}
 					<span
-						class="shrink-0 px-1.5 py-0.5 text-xs rounded {localChangeType === 'create' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : localChangeType === 'update' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' : localChangeType === 'delete' ? 'bg-destructive/20 text-destructive' : 'bg-primary/20 text-primary'}"
-						title={localChangeType === 'create' ? 'Locally created' : localChangeType === 'update' ? 'Locally modified' : localChangeType === 'delete' ? 'Marked for deletion' : 'Has local changes'}
+						class="shrink-0 rounded px-1.5 py-0.5 text-xs {localChangeType === 'create'
+							? 'bg-green-500/20 text-green-700 dark:text-green-400'
+							: localChangeType === 'update'
+								? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
+								: localChangeType === 'delete'
+									? 'bg-destructive/20 text-destructive'
+									: 'bg-primary/20 text-primary'}"
+						title={localChangeType === 'create'
+							? 'Locally created'
+							: localChangeType === 'update'
+								? 'Locally modified'
+								: localChangeType === 'delete'
+									? 'Marked for deletion'
+									: 'Has local changes'}
 					>
-						{localChangeType === 'create' ? 'New' : localChangeType === 'update' ? 'Modified' : localChangeType === 'delete' ? 'Deleted' : 'Changed'}
+						{localChangeType === 'create'
+							? 'New'
+							: localChangeType === 'update'
+								? 'Modified'
+								: localChangeType === 'delete'
+									? 'Deleted'
+									: 'Changed'}
 					</span>
 				{:else if hasSubmittedChanges}
 					<span
-						class="shrink-0 px-1.5 py-0.5 text-xs rounded bg-purple-500/20 text-purple-700 dark:text-purple-400"
+						class="shrink-0 rounded bg-purple-500/20 px-1.5 py-0.5 text-xs text-purple-700 dark:text-purple-400"
 						title={submittedPrNumber
 							? `In submission #${submittedPrNumber} — awaiting merge`
 							: 'Submitted — awaiting merge'}
@@ -228,22 +249,23 @@
 					</span>
 				{:else if hasDescendantChanges}
 					<span
-						class="shrink-0 w-2 h-2 rounded-full bg-blue-400"
+						class="h-2 w-2 shrink-0 rounded-full bg-blue-400"
 						title="Contains items with local changes"
 					></span>
 				{/if}
 			</div>
-			<p class="text-xs text-muted-foreground truncate">
+			<p class="truncate text-xs text-muted-foreground">
 				{#if displayId}
 					ID: {displayId}
 				{/if}
 			</p>
 			{#if secondaryInfo}
-				<p class="text-xs text-muted-foreground mt-0.5">{secondaryInfo}</p>
+				<p class="mt-0.5 text-xs text-muted-foreground">{secondaryInfo}</p>
 			{/if}
 			{#if badge}
 				<span
-					class="inline-block mt-1 px-2 py-1 text-xs {badgeColorMap[badge.color] ?? 'bg-gray-100 text-gray-800'} rounded"
+					class="mt-1 inline-block px-2 py-1 text-xs {badgeColorMap[badge.color] ??
+						'bg-gray-100 text-gray-800'} rounded"
 				>
 					{badge.text}
 				</span>
@@ -255,12 +277,12 @@
 				<DropdownMenu items={dropdownItems} align="right" />
 			</div>
 		{:else}
-			<span class="text-muted-foreground shrink-0">&rarr;</span>
+			<span class="shrink-0 text-muted-foreground">&rarr;</span>
 		{/if}
 	</div>
 
 	{#if fields.length > 0}
-		<div class="space-y-1 text-sm mt-4">
+		<div class="mt-4 space-y-1 text-sm">
 			{#each fields as field}
 				<p class={field.class ?? 'text-muted-foreground'}>
 					{#if field.label}
@@ -278,5 +300,11 @@
 </a>
 
 {#if hasActions}
-	<ContextMenu items={contextMenuItems} x={ctxX} y={ctxY} show={ctxShow} onClose={() => ctxShow = false} />
+	<ContextMenu
+		items={contextMenuItems}
+		x={ctxX}
+		y={ctxY}
+		show={ctxShow}
+		onClose={() => (ctxShow = false)}
+	/>
 {/if}

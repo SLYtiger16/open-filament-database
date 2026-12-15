@@ -16,9 +16,9 @@ const mocks = vi.hoisted(() => ({
 	updateStatus: vi.fn()
 }));
 
-vi.mock('$lib/server/github', () => ({ getPullRequest: mocks.getPullRequest }));
-vi.mock('$lib/server/githubApp', () => ({ getInstallationToken: mocks.getInstallationToken }));
-vi.mock('$lib/server/submissionStore', () => ({
+vi.mock('#lib/server/github.ts', () => ({ getPullRequest: mocks.getPullRequest }));
+vi.mock('#lib/server/githubApp.ts', () => ({ getInstallationToken: mocks.getInstallationToken }));
+vi.mock('#lib/server/submissionStore.ts', () => ({
 	getUuidByPrNumber: mocks.getUuidByPrNumber,
 	getSubmission: mocks.getSubmission,
 	updateStatus: mocks.updateStatus

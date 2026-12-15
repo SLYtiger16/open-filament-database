@@ -3,7 +3,7 @@
  */
 
 import type { SchemaFormConfig, ProcessedField, RenderItem, FieldType, FieldTransform } from './schemaFormTypes';
-import { stripTrackersDeep } from '$lib/utils/urlSanitizer';
+import { stripTrackersDeep } from '#lib/utils/urlSanitizer.ts';
 
 // ============================================
 // Built-in transform functions

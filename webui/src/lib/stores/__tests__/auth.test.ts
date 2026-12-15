@@ -36,14 +36,8 @@ Object.defineProperty(globalThis.window, 'location', {
 	writable: true
 });
 
-import {
-	authStore,
-	isAuthenticated,
-	currentUser,
-	isSpAuthenticated,
-	currentSpUser
-} from '../auth';
-import { STORAGE_KEY_REOPEN_WIZARD } from '$lib/config/storageKeys';
+import { authStore, isAuthenticated, currentUser, isSpAuthenticated, currentSpUser } from '../auth';
+import { STORAGE_KEY_REOPEN_WIZARD } from '#lib/config/storageKeys.ts';
 
 describe('authStore', () => {
 	const fetchMock = vi.fn();
@@ -219,10 +213,9 @@ describe('authStore', () => {
 		it('fetches both GitHub and SimplyPrint status in parallel', async () => {
 			fetchMock
 				.mockResolvedValueOnce(
-					new Response(
-						JSON.stringify({ authenticated: true, user: { login: 'gh-user' } }),
-						{ status: 200 }
-					)
+					new Response(JSON.stringify({ authenticated: true, user: { login: 'gh-user' } }), {
+						status: 200
+					})
 				)
 				.mockResolvedValueOnce(
 					new Response(JSON.stringify({ authenticated: true, user: { id: 7 } }), {

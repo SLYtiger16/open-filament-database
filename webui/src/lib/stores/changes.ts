@@ -1,14 +1,14 @@
 import { writable, derived, get } from 'svelte/store';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import type {
 	EntityChange,
 	EntityIdentifier,
 	PropertyChange,
 	ChangeOperation,
 	ChangeExport
-} from '$lib/types/changes';
-import type { TreeChangeSet } from '$lib/types/changeTree';
-import { parsePath } from '$lib/utils/changePaths';
+} from '#lib/types/changes.ts';
+import type { TreeChangeSet } from '#lib/types/changeTree.ts';
+import { parsePath } from '#lib/utils/changePaths.ts';
 import {
 	createEmptyChangeSet,
 	serialize,
@@ -24,10 +24,10 @@ import {
 	moveImageReferences,
 	hasDescendantChanges as treeHasDescendantChanges,
 	getDirectChildren
-} from '$lib/utils/changeTreeOps';
+} from '#lib/utils/changeTreeOps.ts';
 import { useChangeTracking } from './environment';
-import * as imageDb from '$lib/services/imageDb';
-import { STORAGE_KEY_CHANGES, STORAGE_KEY_IMAGES_PREFIX } from '$lib/config/storageKeys';
+import * as imageDb from '#lib/services/imageDb.ts';
+import { STORAGE_KEY_CHANGES, STORAGE_KEY_IMAGES_PREFIX } from '#lib/config/storageKeys.ts';
 
 /**
  * Schema-driven data filtering.
@@ -41,8 +41,8 @@ import { STORAGE_KEY_CHANGES, STORAGE_KEY_IMAGES_PREFIX } from '$lib/config/stor
  * entity in the change tree but live in their own schema/file on disk, so they're
  * added as extra allowed keys per entity type.
  */
-import { fetchEntitySchema, type SchemaName } from '$lib/services/schemaService';
-import type { EntityType } from '$lib/types/changes';
+import { fetchEntitySchema, type SchemaName } from '#lib/services/schemaService.ts';
+import type { EntityType } from '#lib/types/changes.ts';
 
 /** Extra keys that aren't in the entity schema but are tracked in the change tree.
  *  These map to supplementary files that are stored separately on disk. */

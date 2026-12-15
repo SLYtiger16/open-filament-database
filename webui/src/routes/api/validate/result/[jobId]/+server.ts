@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { activeJobs } from '$lib/server/jobManager';
+import { activeJobs } from '#lib/server/jobManager.ts';
 
 /**
  * Fallback endpoint to retrieve a validation job's result by ID.

@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { EntityChange } from '$lib/types/changes';
-import type { SearchRecord } from '$lib/types/search';
+import type { EntityChange } from '#lib/types/changes.ts';
+import type { SearchRecord } from '#lib/types/search.ts';
 
 // Mock the API layer so the service's apiFetch import doesn't pull in the
 // SvelteKit env/store modules, and we can drive loadSearchIndex directly.
 const apiMocks = vi.hoisted(() => ({ apiFetch: vi.fn() }));
-vi.mock('$lib/utils/api', () => ({ apiFetch: apiMocks.apiFetch }));
+vi.mock('#lib/utils/api.ts', () => ({ apiFetch: apiMocks.apiFetch }));
 
 import {
 	searchRecords,

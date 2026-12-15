@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
-import type { EntityChange } from '$lib/types/changes';
+import type { EntityChange } from '#lib/types/changes.ts';
 
 vi.mock('$app/environment', () => ({ browser: true }));
 
@@ -32,9 +32,13 @@ Object.defineProperty(globalThis, 'localStorage', {
 // Import after the localStorage mock is in place so the module's load-from-storage
 // path uses our stubbed implementation.
 import { submittedStore, submittedCount, hasSubmitted } from '../submitted';
-import { STORAGE_KEY_SUBMITTED } from '$lib/config/storageKeys';
+import { STORAGE_KEY_SUBMITTED } from '#lib/config/storageKeys.ts';
 
-function makeChange(path: string, id: string, type: EntityChange['entity']['type'] = 'brand'): EntityChange {
+function makeChange(
+	path: string,
+	id: string,
+	type: EntityChange['entity']['type'] = 'brand'
+): EntityChange {
 	return {
 		entity: { type, id, path },
 		operation: 'update',
@@ -641,9 +645,7 @@ describe('Submitted Store', () => {
 				changes: [makeChange('brands/3dhojor/materials/PLA/filaments/silk', 'silk', 'filament')]
 			});
 
-			const overlap = submittedStore.findOverlap([
-				'brands/3dhojor/materials/PLA/filaments/silk'
-			]);
+			const overlap = submittedStore.findOverlap(['brands/3dhojor/materials/PLA/filaments/silk']);
 			expect(overlap).toHaveLength(1);
 			expect(overlap[0].entry.prNumber).toBe(459);
 		});

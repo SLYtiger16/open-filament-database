@@ -3,33 +3,44 @@
  * Sends notifications to submitters when their PRs are merged, closed, or need changes.
  */
 import { SendMailClient } from 'zeptomail';
-import { env as privateEnv } from '$env/dynamic/private';
+
+import {
+	ZEPTOMAIL_TOKEN,
+	ZEPTOMAIL_API_URL,
+	ZEPTOMAIL_FROM_ADDRESS,
+	ZEPTOMAIL_FROM_NAME
+} from '$app/env/private';
 
 let client: any | null = null;
 
 function getClient(): any | null {
 	if (client) return client;
-	if (!privateEnv.ZEPTOMAIL_TOKEN) {
+	if (!ZEPTOMAIL_TOKEN) {
 		console.warn('[Email] ZeptoMail not configured — missing ZEPTOMAIL_TOKEN');
 		return null;
 	}
 
-	const url = privateEnv.ZEPTOMAIL_API_URL || 'api.zeptomail.eu/';
-	const token = privateEnv.ZEPTOMAIL_TOKEN!.startsWith('Zoho-enczapikey ')
-		? privateEnv.ZEPTOMAIL_TOKEN!
-		: `Zoho-enczapikey ${privateEnv.ZEPTOMAIL_TOKEN}`;
+	const url = ZEPTOMAIL_API_URL || 'api.zeptomail.eu/';
+	const token = ZEPTOMAIL_TOKEN!.startsWith('Zoho-enczapikey ')
+		? ZEPTOMAIL_TOKEN!
+		: `Zoho-enczapikey ${ZEPTOMAIL_TOKEN}`;
 	client = new SendMailClient({ url, token });
 	return client;
 }
 
 function getFrom(): { address: string; name: string } {
 	return {
-		address: privateEnv.ZEPTOMAIL_FROM_ADDRESS || 'noreply@openfilamentdatabase.org',
-		name: privateEnv.ZEPTOMAIL_FROM_NAME || 'Open Filament Database'
+		address: ZEPTOMAIL_FROM_ADDRESS || 'noreply@openfilamentdatabase.org',
+		name: ZEPTOMAIL_FROM_NAME || 'Open Filament Database'
 	};
 }
 
-async function sendEmail(to: string, subject: string, textBody: string, htmlBody: string): Promise<void> {
+async function sendEmail(
+	to: string,
+	subject: string,
+	textBody: string,
+	htmlBody: string
+): Promise<void> {
 	const c = getClient();
 	if (!c) return;
 
@@ -89,9 +100,7 @@ export async function sendChangesRequestedEmail(
 	prUrl: string,
 	reviewComments?: string
 ): Promise<void> {
-	const commentsSection = reviewComments
-		? `\n\nReviewer comments:\n${reviewComments}\n`
-		: '';
+	const commentsSection = reviewComments ? `\n\nReviewer comments:\n${reviewComments}\n` : '';
 	const commentsHtml = reviewComments
 		? `<h3>Reviewer comments:</h3><blockquote>${reviewComments.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/\n/g, '<br>')}</blockquote>`
 		: '';

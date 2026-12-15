@@ -6,8 +6,8 @@
  */
 
 import { goto } from '$app/navigation';
-import type { createEntityState } from '$lib/utils/entityState.svelte';
-import type { createMessageHandler } from '$lib/utils/messageHandler.svelte';
+import type { createEntityState } from '#lib/utils/entityState.svelte.ts';
+import type { createMessageHandler } from '#lib/utils/messageHandler.svelte.ts';
 
 export interface ChildCreateConfig {
 	/** Async creation function that returns a result with success and an entity ID */

@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/public';
+import { PUBLIC_API_BASE_URL } from '$app/env/public';
 import type { PageServerLoad } from './$types';
 
 interface ApiStats {
@@ -20,7 +20,7 @@ interface ApiIndex {
 }
 
 export const load: PageServerLoad = async ({ fetch }) => {
-	const baseUrl = env.PUBLIC_API_BASE_URL;
+	const baseUrl = PUBLIC_API_BASE_URL;
 
 	if (!baseUrl) {
 		return { apiData: null, baseUrl: null };

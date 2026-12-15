@@ -4,7 +4,15 @@
  * Outgoing: notify external system about PR events (HMAC-SHA256 signed)
  * Incoming: validate GitHub webhook signatures
  */
-import { env as privateEnv } from '$env/dynamic/private';
+import {
+	WEBHOOK_URL_SUBMITTED,
+	WEBHOOK_URL_MERGED,
+	WEBHOOK_URL_CLOSED,
+	WEBHOOK_URL_CHANGES_REQUESTED,
+	WEBHOOK_SECRET,
+	GITHUB_WEBHOOK_SECRET
+} from '$app/env/private';
+
 import crypto from 'crypto';
 
 // --- Outgoing webhook types ---
@@ -41,20 +49,31 @@ interface WebhookPayloadChangesRequested {
 	reviewComments?: string;
 }
 
-export type WebhookPayload = WebhookPayloadSubmitted | WebhookPayloadMerged | WebhookPayloadClosed | WebhookPayloadChangesRequested;
+export type WebhookPayload =
+	| WebhookPayloadSubmitted
+	| WebhookPayloadMerged
+	| WebhookPayloadClosed
+	| WebhookPayloadChangesRequested;
 
 function getWebhookUrl(event: WebhookEvent): string | undefined {
 	switch (event) {
-		case 'submitted': return privateEnv.WEBHOOK_URL_SUBMITTED || undefined;
-		case 'merged': return privateEnv.WEBHOOK_URL_MERGED || undefined;
-		case 'closed': return privateEnv.WEBHOOK_URL_CLOSED || undefined;
-		case 'changes_requested': return privateEnv.WEBHOOK_URL_CHANGES_REQUESTED || undefined;
+		case 'submitted':
+			return WEBHOOK_URL_SUBMITTED || undefined;
+
+		case 'merged':
+			return WEBHOOK_URL_MERGED || undefined;
+
+		case 'closed':
+			return WEBHOOK_URL_CLOSED || undefined;
+
+		case 'changes_requested':
+			return WEBHOOK_URL_CHANGES_REQUESTED || undefined;
 	}
 }
 
 /** Sign a payload with HMAC-SHA256 using WEBHOOK_SECRET */
 function signPayload(payload: string): string | undefined {
-	const secret = privateEnv.WEBHOOK_SECRET;
+	const secret = WEBHOOK_SECRET;
 	if (!secret) return undefined;
 	return crypto.createHmac('sha256', secret).update(payload).digest('hex');
 }
@@ -88,12 +107,14 @@ export async function sendWebhook(payload: WebhookPayload): Promise<void> {
 				signal: AbortSignal.timeout(10_000)
 			});
 			if (response.ok) return;
-			console.warn(`Webhook ${payload.event} attempt ${attempt + 1} failed: HTTP ${response.status}`);
+			console.warn(
+				`Webhook ${payload.event} attempt ${attempt + 1} failed: HTTP ${response.status}`
+			);
 		} catch (err: any) {
 			console.warn(`Webhook ${payload.event} attempt ${attempt + 1} error: ${err.message}`);
 		}
 		// Wait before retry (exponential backoff: 1s, 2s)
-		if (attempt < 2) await new Promise(r => setTimeout(r, (attempt + 1) * 1000));
+		if (attempt < 2) await new Promise((r) => setTimeout(r, (attempt + 1) * 1000));
 	}
 	console.error(`Webhook ${payload.event} for UUID ${payload.uuid} failed after 3 attempts`);
 }
@@ -104,7 +125,7 @@ export async function sendWebhook(payload: WebhookPayload): Promise<void> {
  * Verify a GitHub webhook signature using GITHUB_WEBHOOK_SECRET.
  */
 export function verifyGitHubSignature(payload: string, signatureHeader: string | null): boolean {
-	const secret = privateEnv.GITHUB_WEBHOOK_SECRET;
+	const secret = GITHUB_WEBHOOK_SECRET;
 	if (!secret) {
 		if (process.env.NODE_ENV === 'production') {
 			throw new Error('GITHUB_WEBHOOK_SECRET is required in production');
@@ -116,8 +137,5 @@ export function verifyGitHubSignature(payload: string, signatureHeader: string |
 	const expected = `sha256=${crypto.createHmac('sha256', secret).update(payload).digest('hex')}`;
 
 	if (expected.length !== signatureHeader.length) return false;
-	return crypto.timingSafeEqual(
-		Buffer.from(signatureHeader),
-		Buffer.from(expected)
-	);
+	return crypto.timingSafeEqual(Buffer.from(signatureHeader), Buffer.from(expected));
 }

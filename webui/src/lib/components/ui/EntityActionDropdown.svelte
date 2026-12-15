@@ -7,10 +7,10 @@
 		hasCompatibleClipboard,
 		prepareDuplicateData,
 		type ClipboardEntityType
-	} from '$lib/services/clipboardService';
+	} from '#lib/services/clipboardService.ts';
 	import { get } from 'svelte/store';
-	import { isLocalMode } from '$lib/stores/environment';
-	import { buildApiUrl } from '$lib/utils/api';
+	import { isLocalMode } from '#lib/stores/environment.ts';
+	import { buildApiUrl } from '#lib/utils/api.ts';
 
 	const GITHUB_REPO_BASE = 'https://github.com/OpenFilamentCollective/open-filament-database';
 

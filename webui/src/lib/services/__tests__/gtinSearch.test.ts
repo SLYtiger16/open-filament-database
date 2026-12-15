@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { gtinRecordsFor, searchRecords } from '../searchIndex';
-import type { GtinIndexFile, GtinEntry, SearchRecord } from '$lib/types/search';
+import type { GtinIndexFile, GtinEntry, SearchRecord } from '#lib/types/search.ts';
 
 const entry = (over: Partial<GtinEntry> = {}): GtinEntry => ({
 	gtin: '6938936710103',
